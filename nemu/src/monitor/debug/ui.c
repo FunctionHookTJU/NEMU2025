@@ -41,8 +41,8 @@ static int cmd_help(char *args);
 static struct {
 	char *name;
 	char *description;
-	int (*handler) (char *);
-} cmd_table [] = {
+	int (*handler) (char *);/*接受参数是字符串，返回值是整形的函数*/
+} cmd_table [] = {/*系统中的命令就在这里*/
 	{ "help", "Display informations about all supported commands", cmd_help },
 	{ "c", "Continue the execution of the program", cmd_c },
 	{ "q", "Exit NEMU", cmd_q },

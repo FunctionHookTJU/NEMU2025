@@ -76,7 +76,7 @@ static void load_entry() {
 
 void restart() {
 	/* Perform some initialization to restart a program */
-#ifdef USE_RAMDISK
+#ifdef USE_RAMDISK/*主存，先将程序放到主存的前半部分*/
 	/* Read the file with name `argv[1]' into ramdisk. */
 	init_ramdisk();
 #endif
@@ -85,7 +85,7 @@ void restart() {
 	load_entry();
 
 	/* Set the initial instruction pointer. */
-	cpu.eip = ENTRY_START;
+	cpu.eip = ENTRY_START;//ENTRY_START 为 0x10000
 
 	/* Initialize DRAM. */
 	init_ddr3();
