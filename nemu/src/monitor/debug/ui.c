@@ -36,7 +36,13 @@ static int cmd_q(char *args) {
 	return -1;
 }
 static int cmd_si(char *args) {
-    cpu_exec(1); // 只执行一条指令
+	char *arg=(strtok(args," "));
+	int n=1;
+	if(arg != NULL){
+		n=atoi(arg++);
+    	if(n<=0)n=1;
+	}
+	cpu_exec(n);
     return 0;
 }
 
