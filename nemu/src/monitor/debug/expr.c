@@ -7,8 +7,18 @@
 #include <regex.h>
 
 enum {
-	NOTYPE = 256, EQ
-
+	NOTYPE = 256, 
+	EQ,/* == */
+	SUB,/* - */
+	ADD,/* + */
+	MUL,/* * */
+	DIV,/* / */
+	LEF,/* ( */
+	RIG,/* ) */
+	MOD,/* % */
+	NUM,/*数字和十六进制数字*/
+	HEXNUM,
+	IDENTIFIER,/*标识符*/
 	/* TODO: Add more token types */
 
 };
