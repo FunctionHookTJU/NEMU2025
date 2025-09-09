@@ -67,7 +67,7 @@ static struct {
 	{ "si", "Execute one instruction and stop", cmd_si },
 	{ "info","Display valudes of all registers",cmd_info},
 	{ "x","Display memory",cmd_x},
-	{ "宇佐见函钩","彩蛋",cmd_Usami},
+	{ "Usami","彩蛋",cmd_Usami},
 	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
