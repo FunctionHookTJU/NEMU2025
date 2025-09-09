@@ -42,7 +42,7 @@ static int cmd_si(char *args) {
 
 static int cmd_help(char *args);
 
-static int cmd_info_r(char *args);
+static int cmd_info(char *args);
 
 static struct {
 	char *name;
@@ -53,7 +53,7 @@ static struct {
 	{ "c", "Continue the execution of the program", cmd_c },
 	{ "q", "Exit NEMU", cmd_q },
 	{ "si", "Execute one instruction and stop", cmd_si },
-	{ "info r","Display valudes of all registers",cmd_info_r},
+	{ "info r","Display valudes of all registers",cmd_info},
 	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
@@ -117,31 +117,35 @@ void ui_mainloop() {
 	}
 }
 
-static int cmd_info_r(char *args){
-	int i;
-	// 打印32位通用寄存器
-    printf("32-bit general purpose registers:\n");
-    for(i = 0; i < 8; i++) {
-        printf("%s: 0x%08x\n", regsl[i], reg_l(i));
-    }
-    // 打印16位通用寄存器
-    printf("\n16-bit general purpose registers:\n");
-    for(i = 0; i < 8; i++) {
-        printf("%s: 0x%04x\n", regsw[i], reg_w(i));
-    }
-    // 打印8位通用寄存器
-    printf("\n8-bit general purpose registers:\n");
-    for(i = 0; i < 8; i++) {
-        printf("%s: 0x%02x\n", regsb[i], reg_b(i));
-    }
-    // 打印eip
-    printf("\neip: 0x%08x\n", cpu.eip);
-    // 打印eflags
-    printf("eflags: 0x%08x\n", cpu.eflags.val);
-    // 详细打印eflags中的各个标志位
-    printf("  CF: %d  PF: %d  AF: %d  ZF: %d  SF: %d  TF: %d  IF: %d  DF: %d  OF: %d\n", 
-           cpu.eflags.CF, cpu.eflags.PF, cpu.eflags.AF, cpu.eflags.ZF, 
-           cpu.eflags.SF, cpu.eflags.TF, cpu.eflags.IF, cpu.eflags.DF, cpu.eflags.OF);
+// 若 prinf_reg 仅在当前文件中使用，添加 static 限定可以避免命名冲突，提高代码封装性
+static void print_reg(){
+	printf("eax\t0x%08x\t%d\n",cpu.eax,cpu.eax);
+	printf("ecx\t0x%08x\t%d\n",cpu.ecx,cpu.ecx);
+	printf("edx\t0x%08x\t%d\n",cpu.edx,cpu.edx);
+	printf("ebx\t0x%08x\t%d\n",cpu.ebx,cpu.ebx);
+	printf("esp\t0x%08x\t%d\n",cpu.esp,cpu.esp);
+	printf("ebp\t0x%08x\t%d\n",cpu.ebp,cpu.ebp);
+	printf("esi\t0x%08x\t%d\n",cpu.esi,cpu.esi);
+	printf("edi\t0x%08x\t%d\n",cpu.edi,cpu.edi);
+	printf("eip\t0x%08x\t%d\n",cpu.eip,cpu.eip);
+}
+static void print_wp(){
+	
+}
+static int cmd_info(char *args){
+	char *arg = strtok(args," ");
+	if (arg==NULL||strcmp(arg,"r")==0){/*密码的 引号没对齐都不给我报错*/
+		print_reg();
+	}
+	else if (strcmp(arg , "w")==0){
+		print_wp();
+	}
+	else{
+		printf("Unknown info parameter: %s\n",arg);
+		printf("Usage: info [r|w]\n");
+        printf("  r - Display values of all registers\n");
+        printf("  w - Display watchpoint information\n");
+	}
     return 0;
 
 }
