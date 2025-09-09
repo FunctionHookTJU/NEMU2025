@@ -50,6 +50,7 @@ static int cmd_help(char *args);
 
 static int cmd_info(char *args);
 
+static int cmd_x(char *args);
 static struct {
 	char *name;
 	char *description;
@@ -60,6 +61,7 @@ static struct {
 	{ "q", "Exit NEMU", cmd_q },
 	{ "si", "Execute one instruction and stop", cmd_si },
 	{ "info","Display valudes of all registers",cmd_info},
+	{ "x","Display memory",cmd_x},
 	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
@@ -125,18 +127,20 @@ void ui_mainloop() {
 
 // 若 prinf_reg 仅在当前文件中使用，添加 static 限定可以避免命名冲突，提高代码封装性
 static void print_reg(){
-	printf("eax\t0x%08x\t%d\n",cpu.eax,cpu.eax);
-	printf("ecx\t0x%08x\t%d\n",cpu.ecx,cpu.ecx);
-	printf("edx\t0x%08x\t%d\n",cpu.edx,cpu.edx);
-	printf("ebx\t0x%08x\t%d\n",cpu.ebx,cpu.ebx);
-	printf("esp\t0x%08x\t%d\n",cpu.esp,cpu.esp);
-	printf("ebp\t0x%08x\t%d\n",cpu.ebp,cpu.ebp);
-	printf("esi\t0x%08x\t%d\n",cpu.esi,cpu.esi);
-	printf("edi\t0x%08x\t%d\n",cpu.edi,cpu.edi);
-	printf("eip\t0x%08x\t%d\n",cpu.eip,cpu.eip);
+	printf("eax\t\t0x%08x\t\t%d\n",cpu.eax,cpu.eax);
+	printf("ecx\t\t0x%08x\t\t%d\n",cpu.ecx,cpu.ecx);
+	printf("edx\t\t0x%08x\t\t%d\n",cpu.edx,cpu.edx);
+	printf("ebx\t\t0x%08x\t\t%d\n",cpu.ebx,cpu.ebx);
+	printf("esp\t\t0x%08x\t\t%d\n",cpu.esp,cpu.esp);
+	printf("ebp\t\t0x%08x\t\t%d\n",cpu.ebp,cpu.ebp);
+	printf("esi\t\t0x%08x\t\t%d\n",cpu.esi,cpu.esi);
+	printf("edi\t\t0x%08x\t\t%d\n",cpu.edi,cpu.edi);
+	printf("eip\t\t0x%08x\t\t%d\n",cpu.eip,cpu.eip);
+	return;
 }
 static void print_wp(){
-	
+	printf("This is an unfinished function: info_wp\n");
+	return;
 }
 static int cmd_info(char *args){
 	char *arg = strtok(args," ");
@@ -153,5 +157,9 @@ static int cmd_info(char *args){
         printf("  w - Display watchpoint information\n");
 	}
     return 0;
+}
 
+static int cmd_x(char *args){
+	
+	return 0;
 }
