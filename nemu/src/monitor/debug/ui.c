@@ -51,6 +51,7 @@ static int cmd_help(char *args);
 static int cmd_info(char *args);
 
 static int cmd_x(char *args);
+
 static struct {
 	char *name;
 	char *description;
@@ -160,6 +161,52 @@ static int cmd_info(char *args){
 }
 
 static int cmd_x(char *args){
-	
-	return 0;
+    char *arg = strtok(args, " ");
+    if (arg == NULL) {
+        printf("Usage: x <n> <EXPR>\n");
+        return 0;
+    }
+    // 解析要显示的地址数量
+    int n = atoi(arg);
+    if (n <= 0) {
+        n = 1;  // 默认显示1个地址
+    }
+    // 解析起始地址
+    arg = strtok(NULL, " ");
+    if (arg == NULL) {
+        printf("Usage: x <n> <EXPR>\n");
+        return 0;
+    }
+    
+    // 处理十六进制地址（支持带0x前缀）
+    uint32_t addr;
+    if (strstr(arg, "0x") != NULL || strstr(arg, "0X") != NULL) {
+        sscanf(arg, "%x", &addr);
+    } else {
+        // 尝试作为十进制数解析
+        addr = atoi(arg);
+    }
+    // 按照要求的格式输出内存内容
+    int i;
+    for (i = 0; i < n; i += 4) {
+        if (i + 3 < n) {
+            // 显示完整的4个地址
+            printf("0x%08x: 0x%08x 0x%08x 0x%08x 0x%08x\n", 
+                   addr + i, 
+                   swaddr_read(addr + i, 4), 
+                   swaddr_read(addr + i + 4, 4), 
+                   swaddr_read(addr + i + 8, 4), 
+                   swaddr_read(addr + i + 12, 4));
+        } else {
+            // 处理剩余不足4个的地址
+            printf("0x%08x:", addr + i);
+            int j;
+            for (j = 0; j < 4 && i + j < n; j++) {
+                printf(" 0x%08x", swaddr_read(addr + i + j * 4, 4));
+            }
+            printf("\n");
+        }
+    }
+    
+    return 0;
 }
