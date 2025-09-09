@@ -109,3 +109,8 @@ void ui_mainloop() {
 		if(i == NR_CMD) { printf("Unknown command '%s'\n", cmd); }
 	}
 }
+
+static int cmd_si(char *args) {
+    cpu_exec(1); // 只执行一条指令
+    return 0;
+}

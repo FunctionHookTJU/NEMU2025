@@ -35,7 +35,7 @@ void do_int3() {
 }
 
 /* Simulate how the CPU works. */
-void cpu_exec(volatile uint32_t n) {
+void cpu_exec(volatile uint32_t n) /*参数n表示要执行的指令数量*/{
 	if(nemu_state == END) {
 		printf("Program execution has ended. To restart the program, exit NEMU and run again.\n");
 		return;
