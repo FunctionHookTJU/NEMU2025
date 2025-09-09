@@ -42,16 +42,19 @@ static int cmd_si(char *args) {
 
 static int cmd_help(char *args);
 
+static int cmd_info_r(char *args);
+
 static struct {
 	char *name;
 	char *description;
 	int (*handler) (char *);/*接受参数是字符串，返回值是整形的函数*/
-} cmd_table [] = {/*系统中的命令就在这里*/
+} cmd_table [] = {/*系统中的命令就在这里，*/
 	{ "help", "Display informations about all supported commands", cmd_help },
 	{ "c", "Continue the execution of the program", cmd_c },
 	{ "q", "Exit NEMU", cmd_q },
 	{ "si", "Execute one instruction and stop", cmd_si },
-	/* TODO: Add more commands */
+	{ "info r","Display valudes of all registers",cmd_info_r},
+	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
 
@@ -114,3 +117,31 @@ void ui_mainloop() {
 	}
 }
 
+static int cmd_info_r(char *args){
+	int i;
+	// 打印32位通用寄存器
+    printf("32-bit general purpose registers:\n");
+    for(i = 0; i < 8; i++) {
+        printf("%s: 0x%08x\n", regsl[i], reg_l(i));
+    }
+    // 打印16位通用寄存器
+    printf("\n16-bit general purpose registers:\n");
+    for(i = 0; i < 8; i++) {
+        printf("%s: 0x%04x\n", regsw[i], reg_w(i));
+    }
+    // 打印8位通用寄存器
+    printf("\n8-bit general purpose registers:\n");
+    for(i = 0; i < 8; i++) {
+        printf("%s: 0x%02x\n", regsb[i], reg_b(i));
+    }
+    // 打印eip
+    printf("\neip: 0x%08x\n", cpu.eip);
+    // 打印eflags
+    printf("eflags: 0x%08x\n", cpu.eflags.val);
+    // 详细打印eflags中的各个标志位
+    printf("  CF: %d  PF: %d  AF: %d  ZF: %d  SF: %d  TF: %d  IF: %d  DF: %d  OF: %d\n", 
+           cpu.eflags.CF, cpu.eflags.PF, cpu.eflags.AF, cpu.eflags.ZF, 
+           cpu.eflags.SF, cpu.eflags.TF, cpu.eflags.IF, cpu.eflags.DF, cpu.eflags.OF);
+    return 0;
+
+}
