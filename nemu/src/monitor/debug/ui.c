@@ -52,7 +52,7 @@ static int cmd_info(char *args);
 
 static int cmd_x(char *args);
 static int cmd_Usami(char *args){
-	printf("朋友，我喜欢你");
+	printf("朋友，我喜欢你\n");
 	return 0;
 }
 
