@@ -34,7 +34,6 @@ static struct rule {
 	/* TODO: Add more rules.
 	 * Pay attention to the precedence level of different rules.
 	 */
-
 	{" +",	NOTYPE},				// spaces
 	{"\\+", ADD},	/*转义字符*/   	// plus
 	{"==", EQ},					// equal
@@ -44,6 +43,9 @@ static struct rule {
 	{"\\%",MOD},
 	{"\\(",LEF},
 	{"\\)",RIG},
+	{"0[xX][0-9a-fA-F]+", HEXNUM},    // 十六进制数
+	{"[0-9]+",NUM},					// 十进制数
+	{"[a-zA-Z_][a-zA-Z0-9_]*", IDENTIFIER}, // 标识符
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -73,19 +75,18 @@ typedef struct token {
 } Token;/*运算符号可以不在str中记录，但是读取到的数字需要在str中记录*/
 
 Token tokens[32];
-int nr_token;
+int nr_token;/*计数器，表示当前已经解析出的有效标记数量*/
 
 static bool make_token(char *e) {
 	int position = 0;
 	int i;
 	regmatch_t pmatch;
-	
-// nr_token 用于记录当前已识别的有效 token（非 NOTYPE 类型）的数量，此处将其初始化为 0，以便重新开始记录新的 token。
+
 	nr_token = 0;
 
 	while(e[position] != '\0') {
 		/* Try all rules one by one. */
-		for(i = 0; i < NR_REGEX; i ++) {
+		for(i = 0; i < NR_REGEX; i ++) {/*NR_REGEX表示规则的数量*/
 			if(regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
 				char *substr_start = e + position;
 				int substr_len = pmatch.rm_eo;
@@ -104,15 +105,12 @@ static bool make_token(char *e) {
                 
                 // 为当前token设置类型
                 tokens[nr_token].type = rules[i].token_type;
-                
-                // 对于非NOTYPE类型的token，保存其字符串表示
                 if (rules[i].token_type != NOTYPE) {
                     // 确保不超过str数组的大小
-                    int copy_len = substr_len < sizeof(tokens[nr_token].str)-1 ? substr_len : sizeof(tokens[nr_token].str)-1;
+				int copy_len = (substr_len < sizeof(tokens[nr_token].str) - 1) ? substr_len : (sizeof(tokens[nr_token].str) - 1);
                     strncpy(tokens[nr_token].str, substr_start, copy_len);
                     tokens[nr_token].str[copy_len] = '\0'; // 确保字符串结束符
-                }
-                
+                }                
                 // 特殊处理：如果是NOTYPE类型（如空格），不增加token计数
                 if (rules[i].token_type != NOTYPE) {
                     nr_token++;
@@ -138,7 +136,21 @@ uint32_t expr(char *e, bool *success) {
 	}
 
 	/* TODO: 插入用于计算表达式的代码。 */
-	panic("please implement me");
+	char expr_str[256]= {0};
+	int pos =0;
+	int i;
+	for (i = 0; i < nr_token; i++){
+		if(token[i].type!=NOTYPE){
+			strcpy(expr_str + pos, tokens[i].str);
+			pos+= strlen(tokens[i].str);
+		}
+	}
+	int result = eval(expr_str,expr_str + strlen(expr_str) -1);
+	if(result == -1){
+		*success =false;
+		return 0;
+	}
+	*success=true;
 	return 0;
 }
 
@@ -165,7 +177,6 @@ int eval(char* p, char* q) {
         if (op == NULL) {
             return atoi(p);
         }
-        
         int left_val = eval(p, op - 1);
         int right_val = eval(op + 1, q);
         
@@ -242,7 +253,6 @@ char* find_dominate_op(char *p, char *q, char *op_type) {
                 priority = PRIORITY_MUL_DIV_MOD;
                 break;
         }
-        
         if (priority <= min_priority) {
             min_priority = priority;
             dom_op = current;
