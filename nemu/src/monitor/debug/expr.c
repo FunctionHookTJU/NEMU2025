@@ -167,40 +167,40 @@ int eval(char* p, char* q) {
         return -1;
     }
     else if (p == q) {
-        return atoi(p);
-    }
-    else if (check_parentheses(p, q)) {
-        return eval(p + 1, q - 1);
-    }
+	 	return atoi(p);
+	}
+    else if (check_parentheses(p, q)){
+		/*两边都是括号就递归到括号内的表达式继续检查*/
+	 	return eval(p + 1, q - 1);
+	}
     else {
         char op_type;
         char* op = find_dominate_op(p, q, &op_type);
-        
         if (op == NULL) {
             return atoi(p);
         }
-        int left_val = eval(p, op - 1);
-        int right_val = eval(op + 1, q);
+        int left = eval(p, op - 1);
+        int right = eval(op + 1, q);
         
         switch (op_type) {
             case '+':
-                return left_val + right_val;
+                return left + right;
             case '-':
-                return left_val - right_val;
+                return left - right;
             case '*':
-                return left_val * right_val;
+                return left * right;
             case '/':
                 if (right_val == 0) {
                     printf("Division by zero");
                     return -1;
                 }
-                return left_val / right_val;
+                return left / right;
             case '%':
-                if (right_val == 0) {
+                if (right == 0) {
                     printf("Modulo by zero");
                     return -1;
                 }
-                return left_val % right_val;
+                return left % right;
             default:
                 printf("Unknown operator: %c", op_type);
                 return -1;
@@ -213,59 +213,43 @@ bool check_parentheses(char* p, char* q) {
     if (*p != '(' || *q != ')') {
         return false;
     }
-    int left = 0, right = 0;
+    int left = 0;
     char *expoint;
-    for (expoint = p; expoint < q; expoint++) {
+    for (expoint = p; expoint <= q; expoint++) {
         if (*expoint == '(') {
             left++;
         }
         else if (*expoint == ')') {
-            right++;
+            left--;
         }
+		if(left ==0 && expoint != q){
+			return false;
+		}
     }
-    return (left == right);
+    return (left==0);
 }
 
 // 修复find_dominate_op函数（移除static关键字，因为前面已声明）
 char* find_dominate_op(char *p, char *q, char *op_type) {
-    char *dom_op = NULL;
-    int min_priority = INT_MAX;
-    char *current = p;
-    
-    // 使用limits.h中的INT_MAX，移除重复定义
-    #define PRIORITY_ADD_SUB 1    // +, -
-    #define PRIORITY_MUL_DIV_MOD 2 // *, /, %
-    
-    while (current < q) {
-        if (*current == ' ') {
-            current++;
-            continue;
-        }
-        
-        int priority = INT_MAX;
-        
-        switch (*current) {
-            case '+':
-            case '-':
-                priority = PRIORITY_ADD_SUB;
-                break;
-            case '*':
-            case '/':
-            case '%':
-                priority = PRIORITY_MUL_DIV_MOD;
-                break;
-        }
-        if (priority <= min_priority) {
-            min_priority = priority;
-            dom_op = current;
-        }
-        
-        current++;
-    }
-    
-    if (dom_op != NULL && op_type != NULL) {
-        *op_type = *dom_op;
-    }
-    
-    return dom_op;
+   char *op =NULL;
+   int min_prio =114514,level =0, prio;
+   char *c;
+   for(c = p; c<=q;c++){
+		int prio =0;
+		switch(*c){
+			case'+':
+			case'-':
+				prio =1;
+				break;
+			case'*':
+			case'/':
+			case'%':
+				prio = 2;
+				break;
+		}
+		if(prio<=min_prio){
+			min_prio = prio;
+			op = c;
+		}
+   }
 }
