@@ -8,24 +8,24 @@
 
 enum {
 	NOTYPE = 256, 
-	EQ,/* == */
-	SUB,/* - */
-	ADD,/* + */
-	MUL,/* * */
-	DIV,/* / */
-	LEF,/* ( */
-	RIG,/* ) */
-	MOD,/* % */
-	NUM,/*数字和十六进制数字*/
-	HEXNUM,
-	IDENTIFIER,/*标识符*/
+	EQ = 257,/* == */
+	ADD = '+',/* + */
+	SUB = '-',/* - */
+	MUL = '*',/* * */
+	DIV = '/',/* / */
+	LEF = '(',/* ( */
+	RIG = ')',/* ) */
+	MOD = '%',/* % */
+	NUM = 260,/*数字*/
+	HEXNUM = 261,/*十六进制数字*/
+	IDENTIFIER = 262,/*标识符*/
 	/* TODO: Add more token types */
 
 };
 
 static struct rule {
-	char *regex;
-	int token_type;
+	char *regex;/*规则，正则表达式*/
+	int token_type;/*字符类型，在num中定义*/
 } rules[] = {
 
 	/* TODO: Add more rules.
@@ -33,8 +33,14 @@ static struct rule {
 	 */
 
 	{" +",	NOTYPE},				// spaces
-	{"\\+", '+'},					// plus
-	{"==", EQ}						// equal
+	{"\\+", ADD},	/*转义字符*/   	// plus
+	{"==", EQ},					// equal
+	{"\\-",SUB},
+	{"\\*",MUL},
+	{"\\/",DIV},
+	{"\\%",MOD},
+	{"\\(",LEF},
+	{"\\)",RIG},
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -60,8 +66,8 @@ void init_regex() {
 
 typedef struct token {
 	int type;
-	char str[32];
-} Token;
+	char str[32];/*词源，即匹配到的字符串*/
+} Token;/*运算符号可以不在str中记录，但是读取到的数字需要在str中记录*/
 
 Token tokens[32];
 int nr_token;
@@ -85,7 +91,7 @@ static bool make_token(char *e) {
 
 				/* TODO: Now a new token is recognized with rules[i]. Add codes
 				 * to record the token in the array `tokens'. For certain types
-				 * of tokens, some extra actions should be performed.
+				 * of tokens, some extra actions should be performed.此处添加新的类型
 				 */
 
 				switch(rules[i].token_type) {
@@ -116,3 +122,40 @@ uint32_t expr(char *e, bool *success) {
 	return 0;
 }
 
+int eval(char*p,char *q){
+	if(p>q){
+		printf("invalid expression");
+		return -1;
+	}
+	else if (p==q){
+		return atoi(p);
+	}
+	else if(check_parentheses(p,q)){
+		return eval(p+1,q-1);
+	}
+	else{
+		char op_type;
+		char* op = find_dominate_op(p,q,&op_type);
+	}
+
+}
+// 此函数用于检查从 p 到 q 的表达式是否被一对合法的括号包裹。不仅要检查首尾是否是括号，还要检查括号是否匹配
+static bool check_parentheses(char*p,char *q){
+    if (*p != '(' || *q != ')') {
+        return false;
+    }
+    int left =0,right =0;
+	char *expoint;
+	for(expoint = p; expoint < q; expoint++){
+		if(*expoint=='('){
+			left++;
+		}
+		else if(*expoint==')'){
+			right++;
+		}
+	}
+    return (left == right);
+}
+static char* find_dominate_op(char *p,char *q,char *op_type){
+
+}
