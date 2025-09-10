@@ -9,6 +9,8 @@
 #include <stdio.h>   // 添加stdio.h用于printf函数
 #include <limits.h>  // 添加limits.h用于INT_MAX
 
+uint32_t expr(char *e, bool *success);
+int eval(char* p, char* q);
 enum {
 	NOTYPE = 256, 
 	EQ = 257,/* == */
@@ -140,7 +142,7 @@ uint32_t expr(char *e, bool *success) {
 	int pos =0;
 	int i;
 	for (i = 0; i < nr_token; i++){
-		if(token[i].type!=NOTYPE){
+		if(tokens[i].type!=NOTYPE){
 			strcpy(expr_str + pos, tokens[i].str);
 			pos+= strlen(tokens[i].str);
 		}
