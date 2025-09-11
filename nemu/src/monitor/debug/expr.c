@@ -25,6 +25,7 @@ enum {
 	DIV = '/',/* / */
 	LEF = '(',/* ( */
 	RIG = ')',/* ) */
+	MOD = '%',/* % */
 	NUM = 260,/*数字*/
 	HEXNUM = 261,/*十六进制数字*/
 	IDENTIFIER = 262,/*标识符*/
@@ -46,6 +47,7 @@ static struct rule {
 	{"\\-",SUB},
 	{"\\*",MUL},
 	{"\\/",DIV},
+	{"\\%",MOD},
 	{"\\(",LEF},
 	{"\\)",RIG},
 	{"0[xX][0-9a-fA-F]+", HEXNUM},    // 十六进制数
@@ -200,8 +202,8 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             prio = 1; // 加减法优先级低
             type = *c;
         }
-        else if (*c == '*' || *c == '/') {
-            prio = 2; // 乘除优先级高
+        else if (*c == '*' || *c == '/' || *c == '%') {
+            prio = 2; // 乘除余优先级高
             type = *c;
         }
         else if (c > p && *c == '=' && *(c-1) == '=') {
@@ -230,7 +232,6 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
 }
 
 // 修复 eval 函数中的子表达式范围检查逻辑
-// 修复 eval 函数，正确处理16进制数字和多位数字
 int eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
     if (p == NULL || q == NULL || p > q) {
@@ -240,29 +241,16 @@ int eval(char* p, char* q) {
         printf("invalid expression\n");
         return -1;
     }
-    
-    // 首先尝试将整个字符串视为一个数字（无论是16进制还是十进制）
-    char* op = find_dominate_op(p, q, NULL);
-    if (op == NULL) {
-        // 将整个字符串转换为数字
-        char temp[256];
-        int len = q - p + 1;
-        if (len >= sizeof(temp)) {
-            printf("Number too long\n");
+    else if (p == q) {
+        // 处理单个字符的情况，确保是数字
+        if (*p >= '0' && *p <= '9') {
+            return *p - '0';
+        }
+        else {
+            printf("Single character is not a number\n");
             return -1;
         }
-        strncpy(temp, p, len);
-        temp[len] = '\0';
-        
-        // 检查是十进制还是十六进制
-        if (len >= 2 && temp[0] == '0' && (temp[1] == 'x' || temp[1] == 'X')) {
-            return strtol(temp, NULL, 16);
-        } 
-        else {
-            return atoi(temp);
-        }
     }
-    
     else if (check_parentheses(p, q)) {
         /*两边都是括号就递归到括号内的表达式继续检查*/
         // 确保括号内部仍然是有效的表达式范围
@@ -272,13 +260,27 @@ int eval(char* p, char* q) {
         }
         return eval(p + 1, q - 1);
     }
-    
     else {
         int op_type = 0;
-        op = find_dominate_op(p, q, &op_type);
+        char* op = find_dominate_op(p, q, &op_type);
         if (op == NULL) {
-            printf("Failed to find operator\n");
-            return -1;
+            // 将整个字符串转换为数字
+            char temp[256];
+            int len = q - p + 1;
+            if (len >= sizeof(temp)) {
+                printf("Number too long\n");
+                return -1;
+            }
+            strncpy(temp, p, len);
+            temp[len] = '\0';
+            
+            // 检查是十进制还是十六进制
+            if (len >= 2 && temp[0] == '0' && (temp[1] == 'x' || temp[1] == 'X')) {
+                return strtol(temp, NULL, 16);
+            } 
+            else {
+                return atoi(temp);
+            }
         }
         
         // 确保左右子表达式范围有效
@@ -312,6 +314,12 @@ int eval(char* p, char* q) {
                     return -1;
                 }
                 return left / right;
+            case '%':
+                if (right == 0) {
+                    printf("Modulo by zero\n");
+                    return -1;
+                }
+                return left % right;
             case 257: // 使用数值字面量代替EQ宏
                 return left == right;
             default:
@@ -319,31 +327,6 @@ int eval(char* p, char* q) {
                 return -1;
         }
     }
-}
-
-// 优化 eval_token 函数，确保正确处理16进制数字和多位数字
-int eval_token(int p, int q) {
-    // 构建一个临时字符串来传递给现有的 eval 函数
-    char expr_str[256] = {0};
-    int pos = 0;
-    int i;
-    for (i = p; i <= q; i++) {
-        if (tokens[i].type != NOTYPE) {
-            // 检查缓冲区溢出
-            if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
-                printf("Expression too long\n");
-                return -1;
-            }
-            strcpy(expr_str + pos, tokens[i].str);
-            pos += strlen(tokens[i].str);
-        }
-    }
-    
-    // 调用现有的 eval 函数
-    if (pos == 0) {
-        return 0;
-    }
-    return eval(expr_str, expr_str + pos - 1);
 }
 
 // 4. 改进 check_parentheses 函数
@@ -375,3 +358,27 @@ bool check_parentheses(char* p, char* q) {
     return (left == 0);
 }
 
+// 修复eval_token函数：参数类型从char*改为int，避免指针转换错误
+int eval_token(int p, int q) {
+    // 构建一个临时字符串来传递给现有的 eval 函数
+    char expr_str[256] = {0};
+    int pos = 0;
+    int i;
+    for (i = p; i <= q; i++) {
+        if (tokens[i].type != NOTYPE) {
+            // 检查缓冲区溢出
+            if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
+                printf("Expression too long\n");
+                return -1;
+            }
+            strcpy(expr_str + pos, tokens[i].str);
+            pos += strlen(tokens[i].str);
+        }
+    }
+    
+    // 调用现有的 eval 函数
+    if (pos == 0) {
+        return 0;
+    }
+    return eval(expr_str, expr_str + pos - 1);
+}
