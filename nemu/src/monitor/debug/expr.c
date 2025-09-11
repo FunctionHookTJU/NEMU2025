@@ -106,7 +106,7 @@ static bool make_token(char *e) {
 				 * of tokens, some extra actions should be performed.此处添加新的类型
 				 */
  				if (nr_token >= sizeof(tokens)/sizeof(tokens[0])) {
-                    printf("Too many tokens");
+                    printf("Too many tokens\n");
                     return false;
                 }
                 
@@ -173,10 +173,10 @@ static char* find_dominate_op(char *p, char *q, int *op_type);
 
 int eval(char* p, char* q) {
     if (p > q) {
-        #ifdef DEBUG_EXPR
+        #ifdef DEBUG_FIND
             printf("p>q %s,%s\n",p,q);
         #endif
-        printf("invalid expression");
+        printf("invalid expression\n");
         return -1;
     }
     else if (p == q) {
@@ -185,7 +185,7 @@ int eval(char* p, char* q) {
             return *p - '0';
         }
         else {
-            printf("Single character is not a number");
+            printf("Single character is not a number\n");
             return -1;
         }
     }
@@ -201,7 +201,7 @@ int eval(char* p, char* q) {
             char temp[256];
             int len = q - p + 1;
             if (len >= sizeof(temp)) {
-                printf("Number too long");
+                printf("Number too long\n");
                 return -1;
             }
             strncpy(temp, p, len);
@@ -227,20 +227,20 @@ int eval(char* p, char* q) {
                 return left * right;
             case '/':
                 if (right == 0) {
-                    printf("Division by zero");
+                    printf("Division by zero\n");
                     return -1;
                 }
                 return left / right;
             case '%':
                 if (right == 0) {
-                    printf("Modulo by zero");
+                    printf("Modulo by zero\n");
                     return -1;
                 }
                 return left % right;
             case 257: // 修复：使用数值字面量代替EQ宏，避免case标签值溢出
                 return left == right;
             default:
-                printf("Unknown operator");
+                printf("Unknown operator\n");
                 return -1;
         }
     }
@@ -256,7 +256,7 @@ int eval_token(int p, int q) {
         if (tokens[i].type != NOTYPE) {
             // 检查缓冲区溢出
             if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
-                printf("Expression too long");
+                printf("Expression too long\n");
                 return -1;
             }
             strcpy(expr_str + pos, tokens[i].str);
