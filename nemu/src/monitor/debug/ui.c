@@ -133,15 +133,15 @@ void ui_mainloop() {
 
 // 若 prinf_reg 仅在当前文件中使用，添加 static 限定可以避免命名冲突，提高代码封装性
 static void print_reg(){
-	printf("eax\t\t0x%08x\t\t%d\n",cpu.eax,cpu.eax);
-	printf("ecx\t\t0x%08x\t\t%d\n",cpu.ecx,cpu.ecx);
-	printf("edx\t\t0x%08x\t\t%d\n",cpu.edx,cpu.edx);
-	printf("ebx\t\t0x%08x\t\t%d\n",cpu.ebx,cpu.ebx);
-	printf("esp\t\t0x%08x\t\t%d\n",cpu.esp,cpu.esp);
-	printf("ebp\t\t0x%08x\t\t%d\n",cpu.ebp,cpu.ebp);
-	printf("esi\t\t0x%08x\t\t%d\n",cpu.esi,cpu.esi);
-	printf("edi\t\t0x%08x\t\t%d\n",cpu.edi,cpu.edi);
-	printf("eip\t\t0x%08x\t\t%d\n",cpu.eip,cpu.eip);
+	printf("eax 0x%08x ",cpu.eax);
+	printf("ecx 0x%08x ",cpu.ecx);
+	printf("edx 0x%08x ",cpu.edx);
+	printf("ebx 0x%08x ",cpu.ebx);
+	printf("esp 0x%08x ",cpu.esp);
+	printf("ebp 0x%08x ",cpu.ebp);
+	printf("esi 0x%08x ",cpu.esi);
+	printf("edi 0x%08x ",cpu.edi);
+	printf("eip 0x%08x\n",cpu.eip);
 	return;
 }
 static void print_wp(){
