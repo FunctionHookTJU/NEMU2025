@@ -169,6 +169,9 @@ static char* find_dominate_op(char *p, char *q, int *op_type);
 
 int eval(char* p, char* q) {
     if (p > q) {
+        #ifdef DEBUG_EXPR
+            printf("p>q %s,%s\n",p,q);
+        #endif
         printf("invalid expression");
         return -1;
     }
