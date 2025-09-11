@@ -112,7 +112,7 @@ PAL_Init(
       TerminateOnError("Could not initialize Video: %d.\n", e);
    }
 
-   Log("VIDEO_Init success");
+   Log("VIDEO_Init ");
    SDL_WM_SetCaption("Loading...", NULL);
 
    e = PAL_InitGlobals();

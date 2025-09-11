@@ -55,7 +55,7 @@ static int cmd_Usami(char *args){
 	printf("朋友，我喜欢你\n");
 	return 0;
 }
-
+static int cmd_p(char *args);
 static struct {
 	char *name;
 	char *description;
@@ -68,6 +68,7 @@ static struct {
 	{ "info","Display valudes of all registers",cmd_info},
 	{ "x","Display memory",cmd_x},
 	{ "Usami","彩蛋",cmd_Usami},
+	{ "p","Evaluate the expression.",cmd_p},
 	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
@@ -133,15 +134,15 @@ void ui_mainloop() {
 
 // 若 prinf_reg 仅在当前文件中使用，添加 static 限定可以避免命名冲突，提高代码封装性
 static void print_reg(){
-	printf("eax 0x%08x ",cpu.eax);
-	printf("ecx 0x%08x ",cpu.ecx);
-	printf("edx 0x%08x ",cpu.edx);
-	printf("ebx 0x%08x ",cpu.ebx);
-	printf("esp 0x%08x ",cpu.esp);
-	printf("ebp 0x%08x ",cpu.ebp);
-	printf("esi 0x%08x ",cpu.esi);
-	printf("edi 0x%08x ",cpu.edi);
-	printf("eip 0x%08x\n",cpu.eip);
+	printf("eax (0x%08x) ",cpu.eax);
+	printf("ecx (0x%08x) ",cpu.ecx);
+	printf("edx (0x%08x) ",cpu.edx);
+	printf("ebx (0x%08x)\n",cpu.ebx);
+	printf("esp (0x%08x) ",cpu.esp);
+	printf("ebp (0x%08x) ",cpu.ebp);
+	printf("esi (0x%08x) ",cpu.esi);
+	printf("edi (0x%08x) ",cpu.edi);
+	printf("eip (0x%08x)\n",cpu.eip);
 	return;
 }
 static void print_wp(){
@@ -214,4 +215,15 @@ static int cmd_x(char *args){
     }
     
     return 0;
+}
+
+static int cmd_p(char *args){
+	bool success;
+	uint32_t ans = expr(args,&success);
+	if(success)
+		printf("%u\n",ans);
+	else{
+		printf("failed to evaluate expression\n");
+	}
+	return 0;
 }

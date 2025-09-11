@@ -150,11 +150,13 @@ uint32_t expr(char *e, bool *success) {
     return result;
 }
 
-// 在eval函数之前添加函数声明
-static bool check_parentheses(char* p, char* q);
-static char* find_dominate_op(char *p, char *q, int *op_type); // 修复：使用int*代替char*
+/*expr->eval_token->eval*/
 
-// 修复eval函数的实现
+
+
+static bool check_parentheses(char* p, char* q);
+static char* find_dominate_op(char *p, char *q, int *op_type); 
+
 int eval(char* p, char* q) {
     if (p > q) {
         printf("invalid expression");
