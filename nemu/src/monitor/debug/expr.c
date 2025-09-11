@@ -9,7 +9,8 @@
 #include <stdio.h>   // 添加stdio.h用于printf函数
 #include <limits.h>  // 添加limits.h用于INT_MAX
 
-#define DEBUG_EXPR 1
+#define DEBUG_EXPR 0
+#define DEBUG_FIND 1
 
 uint32_t expr(char *e, bool *success);
 int eval(char* p, char* q);
@@ -151,6 +152,9 @@ uint32_t expr(char *e, bool *success) {
 
     /* TODO: 插入用于计算表达式的代码。 */
     // 修复：参数应该是整数索引而不是字符指针
+    #ifdef DEBUG_EXPR
+        printf("nr_token = %d\n",nr_token);
+    #endif
     int result = eval_token(0, nr_token - 1);
     if (result == -1) {
         *success = false;
