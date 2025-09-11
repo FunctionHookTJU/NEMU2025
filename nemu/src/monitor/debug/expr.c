@@ -277,11 +277,11 @@ bool check_parentheses(char* p, char* q) {
 // 修复find_dominate_op函数：使用int*代替char*来存储op_type
 char* find_dominate_op(char *p, char *q, int *op_type) {
    char *op =NULL;
-   int min_prio =1000000;
-   int type =0;
-   char *c;
-   for(c = q; c>=p ;c--){
-	int prio = 1000000;
+    int min_prio =1000000;
+    int type =0;
+    char *c;
+    for(c = q; c>=p ;c--){
+    int prio = 1000000;
 	if (*c == '+' || *c == '-') {
             prio = 1;
             type = *c;
@@ -291,21 +291,21 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             type = *c;
         }
         else if (c > p && *c == '=' && *(c-1) == '=') {
-            prio = 0; // == 优先级最低
-            type = EQ; // 现在可以安全使用EQ，因为type是int类型
+            prio = 0;
+            type = EQ;
         }
         
-	if(prio<=min_prio){
-		min_prio = prio;
-		op = c;
-		if (op_type != NULL){
-			*op_type = type;
-		}
+	    if(prio<=min_prio){
+		    min_prio = prio;
+		    op = c;
+		    if (op_type != NULL){
+			    *op_type = type;
+		    }
 	}
     }
 	if(op != NULL && *op == '=' && op>p && *(op-1)=='='){
 		if(op_type !=NULL){
-			*op_type = EQ; // 修复：直接使用EQ宏
+			*op_type = EQ;
 		}
 		return op-1;
 	}
