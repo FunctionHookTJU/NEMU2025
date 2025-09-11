@@ -9,7 +9,7 @@
 #include <stdio.h>   // 添加stdio.h用于printf函数
 #include <limits.h>  // 添加limits.h用于INT_MAX
 
-#define DEBUG_EXPR 0
+//#define DEBUG_EXPR 1
 #define DEBUG_FIND 1
 
 uint32_t expr(char *e, bool *success);
