@@ -168,19 +168,65 @@ uint32_t expr(char *e, bool *success) {
 
 
 
-static bool check_parentheses(char* p, char* q);
-static char* find_dominate_op(char *p, char *q, int *op_type); 
+// 1. 修复函数声明，移除 static 关键字以匹配实现
+bool check_parentheses(char* p, char* q);
+char* find_dominate_op(char *p, char *q, int *op_type); 
 
+// 2. 修复 find_dominate_op 函数
+char* find_dominate_op(char *p, char *q, int *op_type) {
+   char *op = NULL;
+    int min_prio = 1000000;
+    int type = 0;
+    char *c;
+    // 从右到左扫描表达式字符串
+    for(c = q; c >= p; c--) {
+        int prio = 1000000;
+        
+        if (*c == '+' || *c == '-') {
+            prio = 1; // 加减法优先级低
+            type = *c;
+        }
+        else if (*c == '*' || *c == '/' || *c == '%') {
+            prio = 2; // 乘除余优先级高
+            type = *c;
+        }
+        else if (c > p && *c == '=' && *(c-1) == '=') {
+            prio = 0; // == 优先级最低
+            type = EQ;
+        }
+        
+        if(prio <= min_prio) {
+            min_prio = prio;
+            op = c;
+            if (op_type != NULL) {
+                *op_type = type;
+            }
+        }
+    }
+    
+    // 处理 == 操作符的特殊情况
+    if (op != NULL && *op == '=' && op > p && *(op-1) == '=') {
+        if (op_type != NULL) {
+            *op_type = EQ;
+        }
+        return op - 1; // 返回 == 的第一个字符位置
+    }
+    
+    return op;
+}
+
+// 3. 改进 eval 函数，增强指针边界检查
 int eval(char* p, char* q) {
-    if (p > q) {
+    // 基础检查：确保指针有效且 p <= q
+    if (p == NULL || q == NULL || p > q) {
         #ifdef DEBUG_FIND
-            printf("p>q %s,%s\n",p,q);
+            printf("p>q %s,%s\n", p ? p : "NULL", q ? q : "NULL");
         #endif
         printf("invalid expression\n");
         return -1;
     }
     else if (p == q) {
-        // 修复：处理单个字符的情况，确保是数字
+        // 处理单个字符的情况，确保是数字
         if (*p >= '0' && *p <= '9') {
             return *p - '0';
         }
@@ -191,10 +237,15 @@ int eval(char* p, char* q) {
     }
     else if (check_parentheses(p, q)) {
         /*两边都是括号就递归到括号内的表达式继续检查*/
+        // 确保括号内部仍然是有效的表达式范围
+        if (p + 1 > q - 1) {
+            printf("Empty parentheses\n");
+            return -1;
+        }
         return eval(p + 1, q - 1);
     }
     else {
-        int op_type=0; // 修复：使用int代替char
+        int op_type = 0;
         char* op = find_dominate_op(p, q, &op_type);
         if (op == NULL) {
             // 将整个字符串转换为数字
@@ -215,8 +266,24 @@ int eval(char* p, char* q) {
                 return atoi(temp);
             }
         }
+        
+        // 确保左右子表达式范围有效
+        if (p > op - 1) {
+            printf("Invalid left subexpression\n");
+            return -1;
+        }
+        if (op + 1 > q) {
+            printf("Invalid right subexpression\n");
+            return -1;
+        }
+        
         int left = eval(p, op - 1);
         int right = eval(op + 1, q);
+        
+        // 检查子表达式的计算结果是否有效
+        if (left == -1 || right == -1) {
+            return -1;
+        }
         
         switch (op_type) {
             case '+':
@@ -237,7 +304,7 @@ int eval(char* p, char* q) {
                     return -1;
                 }
                 return left % right;
-            case 257: // 修复：使用数值字面量代替EQ宏，避免case标签值溢出
+            case 257: // 使用数值字面量代替EQ宏
                 return left == right;
             default:
                 printf("Unknown operator\n");
@@ -246,7 +313,36 @@ int eval(char* p, char* q) {
     }
 }
 
-// 修复 eval_token 函数：参数类型从char*改为int，避免指针转换错误
+// 4. 改进 check_parentheses 函数
+bool check_parentheses(char* p, char* q) {
+    if (p == NULL || q == NULL || *p != '(' || *q != ')') {
+        return false;
+    }
+    
+    int left = 0;
+    char *expoint;
+    for (expoint = p; expoint <= q; expoint++) {
+        if (*expoint == '(') {
+            left++;
+        }
+        else if (*expoint == ')') {
+            left--;
+            // 提前检测不匹配的右括号
+            if (left < 0) {
+                return false;
+            }
+        }
+        
+        // 检测是否在到达末尾前括号就已经匹配
+        if(left == 0 && expoint != q) {
+            return false;
+        }
+    }
+    
+    return (left == 0);
+}
+
+// 修复eval_token函数：参数类型从char*改为int，避免指针转换错误
 int eval_token(int p, int q) {
     // 构建一个临时字符串来传递给现有的 eval 函数
     char expr_str[256] = {0};
@@ -269,62 +365,4 @@ int eval_token(int p, int q) {
         return 0;
     }
     return eval(expr_str, expr_str + pos - 1);
-}
-// 修复check_parentheses函数（移除static关键字，因为前面已声明）
-bool check_parentheses(char* p, char* q) {
-    if (*p != '(' || *q != ')') {
-        return false;
-    }
-    int left = 0;
-    char *expoint;
-    for (expoint = p; expoint <= q; expoint++) {
-        if (*expoint == '(') {
-            left++;
-        }
-        else if (*expoint == ')') {
-            left--;
-        }
-		if(left ==0 && expoint != q){
-			return false;
-		}
-    }
-    return (left==0);
-}
-
-// 修复find_dominate_op函数：使用int*代替char*来存储op_type
-char* find_dominate_op(char *p, char *q, int *op_type) {
-   char *op =NULL;
-    int min_prio =1000000;
-    int type =0;
-    char *c;
-    for(c = q; c>=p ;c--){
-    int prio = 1000000;
-	if (*c == '+' || *c == '-') {
-            prio = 1;
-            type = *c;
-        }
-        else if (*c == '*' || *c == '/' || *c == '%') {
-            prio = 2;
-            type = *c;
-        }
-        else if (c > p && *c == '=' && *(c-1) == '=') {
-            prio = 0;
-            type = EQ;
-        }
-        
-	    if(prio<=min_prio){
-		    min_prio = prio;
-		    op = c;
-		    if (op_type != NULL){
-			    *op_type = type;
-		    }
-	}
-    }
-	if(op != NULL && *op == '=' && op>p && *(op-1)=='='){
-		if(op_type !=NULL){
-			*op_type = EQ;
-		}
-		return op-1;
-	}
-	return op;
 }
