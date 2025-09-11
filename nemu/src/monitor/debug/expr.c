@@ -173,13 +173,29 @@ bool check_parentheses(char* p, char* q);
 char* find_dominate_op(char *p, char *q, int *op_type); 
 
 // 2. 修复 find_dominate_op 函数
+// 修复 find_dominate_op 函数，正确处理括号内的表达式
 char* find_dominate_op(char *p, char *q, int *op_type) {
-   char *op = NULL;
+    char *op = NULL;
     int min_prio = 1000000;
     int type = 0;
     char *c;
+    int paren_count = 0; // 跟踪括号嵌套深度
+
     // 从右到左扫描表达式字符串
     for(c = q; c >= p; c--) {
+        // 跳过括号内的内容
+        if (*c == ')') {
+            paren_count++;
+        }
+        else if (*c == '(') {
+            paren_count--;
+        }
+        
+        // 如果在括号内部，跳过当前字符
+        if (paren_count != 0) {
+            continue;
+        }
+
         int prio = 1000000;
         
         if (*c == '+' || *c == '-') {
@@ -215,7 +231,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     return op;
 }
 
-// 3. 改进 eval 函数，增强指针边界检查
+// 修复 eval 函数中的子表达式范围检查逻辑
 int eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
     if (p == NULL || q == NULL || p > q) {
