@@ -9,6 +9,8 @@
 #include <stdio.h>   // 添加stdio.h用于printf函数
 #include <limits.h>  // 添加limits.h用于INT_MAX
 
+#define DEBUG_EXPR 1
+
 uint32_t expr(char *e, bool *success);
 int eval(char* p, char* q);
 // 添加 eval_token 函数的前向声明，保持一致的静态性质
@@ -109,9 +111,17 @@ static bool make_token(char *e) {
                 
                 // 为当前token设置类型
                 tokens[nr_token].type = rules[i].token_type;
+
+                #ifdef DEBUG_EXPR
+                    printf("set token %d\n",rules[i].token_type);
+                #endif
+
                 if (rules[i].token_type != NOTYPE) {
                     // 确保不超过str数组的大小
-				int copy_len = (substr_len < sizeof(tokens[nr_token].str) - 1) ? substr_len : (sizeof(tokens[nr_token].str) - 1);
+                    #ifdef DEBUG_EXPR
+                        printf("substr_len = %d\n",substr_len);
+                    #endif
+				    int copy_len = (substr_len < sizeof(tokens[nr_token].str) - 1) ? substr_len : (sizeof(tokens[nr_token].str) - 1);
                     strncpy(tokens[nr_token].str, substr_start, copy_len);
                     tokens[nr_token].str[copy_len] = '\0'; // 确保字符串结束符
                 }                
