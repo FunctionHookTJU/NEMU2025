@@ -277,11 +277,11 @@ bool check_parentheses(char* p, char* q) {
 // 修复find_dominate_op函数：使用int*代替char*来存储op_type
 char* find_dominate_op(char *p, char *q, int *op_type) {
    char *op =NULL;
-   int min_prio =114514;
-   int type =0; // 修复：使用int代替char
+   int min_prio =1000000;
+   int type =0;
    char *c;
-   for(c = p; c<=q;c++){
-	int prio = 1919810;
+   for(c = q; c>=p ;c--){
+	int prio = 1000000;
 	if (*c == '+' || *c == '-') {
             prio = 1;
             type = *c;
