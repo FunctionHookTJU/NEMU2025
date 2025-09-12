@@ -326,10 +326,13 @@ int eval(char* p, char* q) {
 
 // 4. 改进 check_parentheses 函数
 bool check_parentheses(char* p, char* q) {
-    if (p == NULL || q == NULL || *p != '(' || *q != ')') {
+    if (p == NULL || q == NULL) {
         return false;
     }
-    
+    // 不是以括号开头和结尾的表达式，不需要检查括号匹配
+    if (*p != '(' || *q != ')') {
+        return false;
+    } 
     int left = 0;
     char *expoint;
     for (expoint = p; expoint <= q; expoint++) {
@@ -340,17 +343,22 @@ bool check_parentheses(char* p, char* q) {
             left--;
             // 提前检测不匹配的右括号
             if (left < 0) {
+                printf("Mismatched parentheses: extra closing bracket at position %d\n", (int)(expoint - p));
                 return false;
             }
-        }
-        
+        }      
         // 检测是否在到达末尾前括号就已经匹配
         if(left == 0 && expoint != q) {
+            printf("Mismatched parentheses: unbalanced brackets, early matching at position %d\n", (int)(expoint - p));
             return false;
         }
+    }    
+    // 检查左括号是否过多
+    if (left != 0) {
+        printf("Mismatched parentheses: %d more opening brackets than closing brackets\n", left);
+        return false;
     }
-    
-    return (left == 0);
+    return true;
 }
 
 int eval_token(int p, int q) {
