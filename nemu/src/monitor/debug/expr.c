@@ -29,6 +29,7 @@ enum {
 	NUM = 260,/*数字*/
 	HEXNUM = 261,/*十六进制数字*/
 	IDENTIFIER = 262,/*标识符*/
+    REGISTER = 263,/*寄存器*/
 	/* TODO: Add more token types */
 
 };
@@ -53,6 +54,7 @@ static struct rule {
 	{"0[xX][0-9a-fA-F]+", HEXNUM},    // 十六进制数
 	{"[0-9]+",NUM},					// 十进制数
 	{"[a-zA-Z_][a-zA-Z0-9_]*", IDENTIFIER}, // 标识符
+    {"\\$[a-zA-Z]+", REGISTER}, // 删除多余的参数 0
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -97,27 +99,31 @@ static bool make_token(char *e) {
 			if(regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
 				char *substr_start = e + position;
 				int substr_len = pmatch.rm_eo;
-
+                char *reg_p = e+ position +1;
 				Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s", i, rules[i].regex, position, substr_len, substr_len, substr_start);
-				position += substr_len;
+				// 删除重复的 position += substr_len 行
 
 				/* TODO: Now a new token is recognized with rules[i]. Add codes
 				 * to record the token in the array `tokens'. For certain types
 				 * of tokens, some extra actions should be performed.此处添加新的类型
 				 */
- 				if(nr_token >= sizeof(tokens)/sizeof(tokens[0])){
-                    printf("Too many tokens\n");
-                    return false;
+				switch(rules[i].token_type){
+                    case NOTYPE:break;
+                    case REGISTER:
+                        tokens[nr_token].type = rules[i].token_type;
+                        //tokens[nr_token].priority = rules[i].priority; // 注释掉不存在的字段
+                        strncpy(tokens[nr_token].str,reg_p,substr_len-1);
+                        tokens[nr_token].str[substr_len-1]='\0';
+                        nr_token++;
+                        break;
+                    default:
+                        tokens[nr_token].type = rules[i].token_type;
+                        //tokens[nr_token].priority = rules[i].priority; // 注释掉不存在的字段
+                        strncpy(tokens[nr_token].str,substr_start,substr_len);
+                        tokens[nr_token].str[substr_len] = '\0';
+                        nr_token++;
                 }
-
-                tokens[nr_token].type = rules[i].token_type;
-
-                if(rules[i].token_type != NOTYPE){
-                    int copy_len = (substr_len < sizeof(tokens[nr_token].str) - 1) ? substr_len : (sizeof(tokens[nr_token].str) - 1);
-                    strncpy(tokens[nr_token].str, substr_start, copy_len);
-                    tokens[nr_token].str[copy_len] = '\0'; // 确保字符串结束符
-                    nr_token++;
-                }
+                position += substr_len; // 保留这一行
                 break;
 			}
 		}
