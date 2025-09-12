@@ -12,11 +12,11 @@
 //#define DEBUG_EXPR 1
 //#define DEBUG_FIND 1
 //#define PAREN 1
-uint32_t expr(char *e, bool *success);
-int eval(char* p, char* q);
-// 添加 eval_token 函数的前向声明，保持一致的静态性质
-extern int eval_token(int p, int q);
-int eval_register(int p,int q);
+// 将函数声明从uint32_t改为long以匹配实现
+long expr(char *e, bool *success);
+long eval(char* p, char* q);
+extern long eval_token(int p, int q);
+long eval_register(int p,int q);
 enum {
 	NOTYPE = 256, 
 	EQ = 257,/* == */
@@ -138,7 +138,7 @@ static bool make_token(char *e) {
 	return true; 
 }
 
-uint32_t expr(char *e, bool *success) {
+long expr(char *e, bool *success) {
     if (!make_token(e)) {
         *success = false;
         return 0;
@@ -149,7 +149,7 @@ uint32_t expr(char *e, bool *success) {
     #ifdef DEBUG_EXPR
         printf("nr_token = %d\n",nr_token);
     #endif
-    int result = eval_token(0, nr_token - 1);
+    long result = eval_token(0, nr_token - 1);
     if (result == -1) {
         *success = false;
         return 0;
@@ -233,7 +233,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
 #include "cpu/reg.h"
 
 // 2. 修改eval_token函数
-int eval_token(int p, int q) {
+long eval_token(int p, int q) {
     // 检查是否是单个寄存器
     if (p == q && tokens[p].type == REGISTER) {
         // 直接返回寄存器的值
@@ -254,7 +254,7 @@ int eval_token(int p, int q) {
                     printf("Expression too long\n");
                     return -1;
                 }
-                sprintf(expr_str + pos, "%d", eval_register(i, i));
+                sprintf(expr_str + pos, "%ld", eval_register(i, i)); // 改为%ld格式
                 pos += strlen(expr_str + pos);
             } else {
                 // 检查缓冲区溢出
@@ -276,7 +276,7 @@ int eval_token(int p, int q) {
 }
 
 // 3. eval_register函数保持不变
-int eval_register(int p,int q){
+long eval_register(int p,int q){
     if(p==q && tokens[p].type == REGISTER){
         char *reg_name = tokens[p].str;
         if (strcmp(reg_name, "eax") == 0) return cpu.eax;
@@ -299,7 +299,7 @@ int eval_register(int p,int q){
 
 
 // 修复 eval 函数中的子表达式范围检查逻辑
-int eval(char* p, char* q) {
+long eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
     if (p == NULL || q == NULL || p > q) {
         printf("invalid expression\n");
@@ -365,7 +365,7 @@ int eval(char* p, char* q) {
                 return strtol(temp, NULL, 16);
             } 
             else {
-                return atoi(temp);
+                return atol(temp); // 改为atol以支持long类型
             }
         }
         
@@ -379,8 +379,9 @@ int eval(char* p, char* q) {
             return -1;
         }
         
-        int left = eval(p, op - 1);
-        int right = eval(op + 1, q);
+        // 修改left和right为long类型
+        long left = eval(p, op - 1);
+        long right = eval(op + 1, q);
         
         // 检查子表达式的计算结果是否有效
         if (left == -1 || right == -1) {
@@ -451,3 +452,5 @@ bool check_parentheses(char* p, char* q) {
     }
     return true;
 }
+
+// 如果有expr函数，也需要修改其返回类型和内部调用
