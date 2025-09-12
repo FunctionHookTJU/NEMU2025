@@ -16,6 +16,7 @@ uint32_t expr(char *e, bool *success);
 int eval(char* p, char* q);
 // 添加 eval_token 函数的前向声明，保持一致的静态性质
 extern int eval_token(int p, int q);
+int eval_register(int p,int q);
 enum {
 	NOTYPE = 256, 
 	EQ = 257,/* == */
@@ -228,7 +229,75 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
 }
-int eval_register(int p,int q);
+// 1. 首先确保包含必要的头文件以访问cpu结构体
+#include "cpu/reg.h"
+
+// 2. 修改eval_token函数
+int eval_token(int p, int q) {
+    // 检查是否是单个寄存器
+    if (p == q && tokens[p].type == REGISTER) {
+        // 直接返回寄存器的值
+        return eval_register(p, q);
+    }
+    
+    // 构建一个临时字符串来传递给现有的 eval 函数
+    char expr_str[256] = {0};
+    int pos = 0;
+    int i;
+
+    for (i = p; i <= q; i++) {
+        if (tokens[i].type != NOTYPE) {
+            // 如果是寄存器，将其替换为实际值
+            if (tokens[i].type == REGISTER) {
+                // 检查缓冲区溢出
+                if (pos + 20 >= sizeof(expr_str)) {
+                    printf("Expression too long\n");
+                    return -1;
+                }
+                sprintf(expr_str + pos, "%d", eval_register(i, i));
+                pos += strlen(expr_str + pos);
+            } else {
+                // 检查缓冲区溢出
+                if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
+                    printf("Expression too long\n");
+                    return -1;
+                }
+                strcpy(expr_str + pos, tokens[i].str);
+                pos += strlen(tokens[i].str);
+            }
+        }
+    }
+    
+    // 调用现有的 eval 函数
+    if (pos == 0) {
+        return 0;
+    }
+    return eval(expr_str, expr_str + pos - 1);
+}
+
+// 3. eval_register函数保持不变
+int eval_register(int p,int q){
+    if(p==q && tokens[p].type == REGISTER){
+        char *reg_name = tokens[p].str;
+        if (strcmp(reg_name, "eax") == 0) return cpu.eax;
+        else if (strcmp(reg_name, "ecx") == 0) return cpu.ecx;
+        else if (strcmp(reg_name, "edx") == 0) return cpu.edx;
+        else if (strcmp(reg_name, "ebx") == 0) return cpu.ebx;
+        else if (strcmp(reg_name, "esp") == 0) return cpu.esp;
+        else if (strcmp(reg_name, "ebp") == 0) return cpu.ebp;
+        else if (strcmp(reg_name, "esi") == 0) return cpu.esi;
+        else if (strcmp(reg_name, "edi") == 0) return cpu.edi;
+        else if (strcmp(reg_name, "eip") == 0) return cpu.eip;
+        else {
+            printf("Unknown register: %s\n", reg_name);
+            return -1;
+        }
+    }
+    // 添加默认返回语句
+    return -1;
+}
+
+
 // 修复 eval 函数中的子表达式范围检查逻辑
 int eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
@@ -381,52 +450,4 @@ bool check_parentheses(char* p, char* q) {
         return false;
     }
     return true;
-}
-
-int eval_token(int p, int q) {
-    // 构建一个临时字符串来传递给现有的 eval 函数
-    char expr_str[256] = {0};
-    int pos = 0;
-    int i;
-
-    eval_register(p,q);
-
-    for (i = p; i <= q; i++) {
-        if (tokens[i].type != NOTYPE) {
-            // 检查缓冲区溢出
-            if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
-                printf("Expression too long\n");
-                return -1;
-            }
-            strcpy(expr_str + pos, tokens[i].str);
-            pos += strlen(tokens[i].str);
-        }
-    }
-    
-    // 调用现有的 eval 函数
-    if (pos == 0) {
-        return 0;
-    }
-    return eval(expr_str, expr_str + pos - 1);
-}
-
-int eval_register(int p,int q){
-    if(p==q && tokens[p].type == REGISTER){
-        char *reg_name = tokens[p].str;
-        if (strcmp(reg_name, "eax") == 0) return cpu.eax;
-        else if (strcmp(reg_name, "ecx") == 0) return cpu.ecx;
-        else if (strcmp(reg_name, "edx") == 0) return cpu.edx;
-        else if (strcmp(reg_name, "ebx") == 0) return cpu.ebx;
-        else if (strcmp(reg_name, "esp") == 0) return cpu.esp;
-        else if (strcmp(reg_name, "ebp") == 0) return cpu.ebp;
-        else if (strcmp(reg_name, "esi") == 0) return cpu.esi;
-        else if (strcmp(reg_name, "edi") == 0) return cpu.edi;
-        else if (strcmp(reg_name, "eip") == 0) return cpu.eip;
-        else {
-            printf("Unknown register: %s\n", reg_name);
-            return -1;
-        }
-    }
-    // 添加默认返回语句
-    return -1;
 }
