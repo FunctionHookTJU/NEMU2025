@@ -31,6 +31,12 @@ enum {
 	HEXNUM = 261,/*十六进制数字*/
 	IDENTIFIER = 262,/*标识符*/
     REGISTER = 263,/*寄存器*/
+    NEQ = 264, /*!=*/
+    AND = 265, /*&&*/
+    OR =266, /*||*/
+    NOT = 267, /*!*/
+    POINTER = 268,
+    
 	/* TODO: Add more token types */
 
 };
@@ -56,6 +62,11 @@ static struct rule {
 	{"[0-9]+",NUM},					// 十进制数
 	{"[a-zA-Z_][a-zA-Z0-9_]*", IDENTIFIER}, // 标识符
     {"\\$[a-zA-Z]+", REGISTER}, 
+    {"!=", NEQ},/*!=*/
+    {"&&", AND},/*&&*/
+    {"||", OR},/*||*/
+    {"!", NOT},/*!*/
+    {"\\*", POINTER},
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
