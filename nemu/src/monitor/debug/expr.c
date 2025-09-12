@@ -5,13 +5,13 @@
  */
 #include <sys/types.h>
 #include <regex.h>
-#include <stdlib.h>  // 添加stdlib.h用于atoi函数
-#include <stdio.h>   // 添加stdio.h用于printf函数
-#include <limits.h>  // 添加limits.h用于INT_MAX
+#include <stdlib.h> 
+#include <stdio.h>  
+#include <limits.h> 
 
 //#define DEBUG_EXPR 1
-#define DEBUG_FIND 1
-#define PAREN 1
+//#define DEBUG_FIND 1
+//#define PAREN 1
 uint32_t expr(char *e, bool *success);
 int eval(char* p, char* q);
 // 添加 eval_token 函数的前向声明，保持一致的静态性质
@@ -54,7 +54,7 @@ static struct rule {
 	{"0[xX][0-9a-fA-F]+", HEXNUM},    // 十六进制数
 	{"[0-9]+",NUM},					// 十进制数
 	{"[a-zA-Z_][a-zA-Z0-9_]*", IDENTIFIER}, // 标识符
-    {"\\$[a-zA-Z]+", REGISTER}, // 删除多余的参数 0
+    {"\\$[a-zA-Z]+", REGISTER}, 
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -111,14 +111,14 @@ static bool make_token(char *e) {
                     case NOTYPE:break;
                     case REGISTER:
                         tokens[nr_token].type = rules[i].token_type;
-                        //tokens[nr_token].priority = rules[i].priority; // 注释掉不存在的字段
+                        //tokens[nr_token].priority = rules[i].priority;
                         strncpy(tokens[nr_token].str,reg_p,substr_len-1);
                         tokens[nr_token].str[substr_len-1]='\0';
                         nr_token++;
                         break;
                     default:
                         tokens[nr_token].type = rules[i].token_type;
-                        //tokens[nr_token].priority = rules[i].priority; // 注释掉不存在的字段
+                        //tokens[nr_token].priority = rules[i].priority;
                         strncpy(tokens[nr_token].str,substr_start,substr_len);
                         tokens[nr_token].str[substr_len] = '\0';
                         nr_token++;
@@ -166,7 +166,7 @@ bool check_parentheses(char* p, char* q);
 char* find_dominate_op(char *p, char *q, int *op_type); 
 
 
-// 修复 find_dominate_op 函数，正确处理括号内的表达式
+
 char* find_dominate_op(char *p, char *q, int *op_type) {
     char *op = NULL;
     int min_prio = 1000000;
