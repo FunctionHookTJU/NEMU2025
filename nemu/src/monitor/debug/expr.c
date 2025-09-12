@@ -189,9 +189,9 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             prio = 0; // == 优先级最低
             type = EQ;
         }
-        if(type ==0 ){
-            return NULL;
-        }
+        //if(type ==0 ){
+        //    return NULL;
+        //}
         if(prio <= min_prio) {
             min_prio = prio;
             op = c;
