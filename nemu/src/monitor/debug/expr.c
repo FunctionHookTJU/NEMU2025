@@ -240,10 +240,7 @@ int eval(char* p, char* q) {
     int max_depth = 0;
     char *c;
     for(c=p;c<=q;c++){
-        if(*c==')'){
-            printf("illegal parentheses at %d\n", (int)(c - p));
-            return -1;
-        }
+        
         if(*c=='('){
             global_left++;
             if (global_left > max_depth) max_depth = global_left;
