@@ -106,8 +106,19 @@ static bool make_token(char *e) {
 				 * of tokens, some extra actions should be performed.此处添加新的类型
 				 */
  				if(nr_token >= sizeof(tokens)/sizeof(tokens[0])){
-                    
+                    printf("Too many tokens\n");
+                    return false;
                 }
+
+                tokens[nr_token].type = rules[i].token_type;
+
+                if(rules[i].token_type != NOTYPE){
+                    int copy_len = (substr_len < sizeof(tokens[nr_token].str) - 1) ? substr_len : (sizeof(tokens[nr_token].str) - 1);
+                    strncpy(tokens[nr_token].str, substr_start, copy_len);
+                    tokens[nr_token].str[copy_len] = '\0'; // 确保字符串结束符
+                    nr_token++;
+                }
+                break;
 			}
 		}
 
