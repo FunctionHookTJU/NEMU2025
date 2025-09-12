@@ -172,9 +172,21 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     int min_prio = 1000000;
     int type = 0;
     char *c;
-
+    int paren_count=0;
     // 从右到左扫描表达式字符串
     for(c = q; c >= p; c--) {
+        if (*c == ')') {
+            paren_count++;
+        }
+        else if (*c == '(') {
+            paren_count--;
+        }
+        
+        // 如果在括号内部，跳过当前字符
+        if (paren_count != 0) {
+            continue;
+        }
+
         int prio = 1000000;
         
         if (*c == '+' || *c == '-') {
@@ -215,9 +227,6 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
 int eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
     if (p == NULL || q == NULL || p > q) {
-        #ifdef DEBUG_FIND
-            printf("p>q %s,%s\n", p ? p : "NULL", q ? q : "NULL");
-        #endif
         printf("invalid expression\n");
         return -1;
     }
@@ -241,7 +250,7 @@ int eval(char* p, char* q) {
         return eval(p + 1, q - 1);
     }
     else {
-        int op_type = -1;
+        int op_type = 0;
         char* op = find_dominate_op(p, q, &op_type);
         if (op == NULL) {
             // 将整个字符串转换为数字
