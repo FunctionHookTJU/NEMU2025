@@ -234,28 +234,14 @@ int eval(char* p, char* q) {
         printf("invalid expression\n");
         return -1;
     }
-    
-    // 首先尝试寻找操作符
-    int op_type = 0;
-    char* op = find_dominate_op(p, q, &op_type);
-    
-    if (op == NULL) {
-        // 没有操作符，将整个字符串转换为数字
-        char temp[256];
-        int len = q - p + 1;
-        if (len >= sizeof(temp)) {
-            printf("Number too long\n");
-            return -1;
+    else if (p == q) {
+        // 处理单个字符的情况，确保是数字
+        if (*p >= '0' && *p <= '9') {
+            return *p - '0';
         }
-        strncpy(temp, p, len);
-        temp[len] = '\0';
-        
-        // 检查是十进制还是十六进制
-        if (len >= 2 && temp[0] == '0' && (temp[1] == 'x' || temp[1] == 'X')) {
-            return strtol(temp, NULL, 16);
-        } 
         else {
-            return atoi(temp);
+            printf("Single character is not a number\n");
+            return -1;
         }
     }
     else if (check_parentheses(p, q)) {
@@ -268,6 +254,28 @@ int eval(char* p, char* q) {
         return eval(p + 1, q - 1);
     }
     else {
+        int op_type = 0;
+        char* op = find_dominate_op(p, q, &op_type);
+        if (op == NULL) {
+            // 将整个字符串转换为数字
+            char temp[256];
+            int len = q - p + 1;
+            if (len >= sizeof(temp)) {
+                printf("Number too long\n");
+                return -1;
+            }
+            strncpy(temp, p, len);
+            temp[len] = '\0';
+            
+            // 检查是十进制还是十六进制
+            if (len >= 2 && temp[0] == '0' && (temp[1] == 'x' || temp[1] == 'X')) {
+                return strtol(temp, NULL, 16);
+            } 
+            else {
+                return atoi(temp);
+            }
+        }
+        
         // 确保左右子表达式范围有效
         if (p > op - 1) {
             printf("Invalid left subexpression\n");
