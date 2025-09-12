@@ -105,33 +105,9 @@ static bool make_token(char *e) {
 				 * to record the token in the array `tokens'. For certain types
 				 * of tokens, some extra actions should be performed.此处添加新的类型
 				 */
- 				if (nr_token >= sizeof(tokens)/sizeof(tokens[0])) {
-                    printf("Too many tokens\n");
-                    return false;
+ 				if(nr_token >= sizeof(tokens)/sizeof(tokens[0])){
+                    
                 }
-                
-                // 为当前token设置类型
-                tokens[nr_token].type = rules[i].token_type;
-
-                #ifdef DEBUG_EXPR
-                    printf("set token %d\n",rules[i].token_type);
-                #endif
-
-                if (rules[i].token_type != NOTYPE) {
-                    // 确保不超过str数组的大小
-                    #ifdef DEBUG_EXPR
-                        printf("substr_len = %d\n",substr_len);
-                    #endif
-				    int copy_len = (substr_len < sizeof(tokens[nr_token].str) - 1) ? substr_len : (sizeof(tokens[nr_token].str) - 1);
-                    strncpy(tokens[nr_token].str, substr_start, copy_len);
-                    tokens[nr_token].str[copy_len] = '\0'; // 确保字符串结束符
-                }                
-                // 特殊处理：如果是NOTYPE类型（如空格），不增加token计数
-                if (rules[i].token_type != NOTYPE) {
-                    nr_token++;
-                }
-                
-                break;
 			}
 		}
 
