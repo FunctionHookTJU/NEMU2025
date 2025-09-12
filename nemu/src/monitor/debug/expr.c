@@ -177,13 +177,13 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     for(c = q; c >= p; c--) {
         if (*c == ')') {
             #ifdef PAREN
-                printf("check')'\n");
+                printf("after%c check')'\n",*c-1);
             #endif
             paren_count++;
         }
         else if (*c == '(') {
             #ifdef PAREN
-                printf("check'('\n");
+                printf("after%c check'('\n",*c-1);
             #endif
             paren_count--;
         }
