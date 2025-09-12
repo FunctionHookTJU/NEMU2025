@@ -236,6 +236,31 @@ int eval(char* p, char* q) {
         printf("invalid expression\n");
         return -1;
     }
+    int global_left = 0;
+    int max_depth = 0;
+    char *c;
+    for(c=p;c<=q;c++){
+        if(*c==')'){
+            printf("illegal parentheses at %d\n", (int)(c - p));
+            return -1;
+        }
+        if(*c=='('){
+            global_left++;
+            if (global_left > max_depth) max_depth = global_left;
+        }
+        else if(*c==')'){
+            global_left--;
+            if (global_left<0){
+                printf("Global parentheses mismatch: closing bracket without matchin opening bracket at position %d\n", (int)(c - p));
+                    return -1;
+            }
+        }
+    }
+    if(global_left!=0){
+        printf("Global parentheses mismatch: %d more opening brackets than closing brackets\n", global_left);
+        return -1;
+    }
+
     else if (p == q) {
         // 处理单个字符的情况，确保是数字
         if (*p >= '0' && *p <= '9') {
