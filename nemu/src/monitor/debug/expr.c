@@ -13,7 +13,7 @@
 //#define DEBUG_FIND 1
 //#define PAREN 1
 // 将函数声明从uint32_t改为long以匹配实现
-long expr(char *e, bool *success);
+uint32_t expr(char *e, bool *success);
 long eval(char* p, char* q);
 extern long eval_token(int p, int q);
 long eval_register(int p,int q);
@@ -149,14 +149,27 @@ static bool make_token(char *e) {
 	return true; 
 }
 
-long expr(char *e, bool *success) {
+uint32_t expr(char *e, bool *success) {
     if (!make_token(e)) {
         *success = false;
         return 0;
     }
 
     /* TODO: 插入用于计算表达式的代码。 */
- 
+    int i;
+    // 遍历所有token，区分指针解引用和乘法操作符
+    for(i = 0; i < nr_token; i ++) {
+        // 如果当前token是'*'，并且满足以下条件之一，则视为解引用操作：
+        if(tokens[i].type == MUL && (i == 0 || tokens[i - 1].type == ADD || 
+                                     tokens[i - 1].type == SUB || tokens[i - 1].type == MUL || 
+                                     tokens[i - 1].type == DIV || tokens[i - 1].type == MOD || 
+                                     tokens[i - 1].type == EQ || tokens[i - 1].type == NEQ || 
+                                     tokens[i - 1].type == AND || tokens[i - 1].type == OR || 
+                                     tokens[i - 1].type == NOT || tokens[i - 1].type == LEF)) {
+            tokens[i].type = POINTER; // 使用POINTER类型表示解引用操作
+        }
+    }
+
     #ifdef DEBUG_EXPR
         printf("nr_token = %d\n",nr_token);
     #endif
