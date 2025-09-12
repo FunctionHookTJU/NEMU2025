@@ -208,7 +208,9 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         }
         return op - 1; // 返回 == 的第一个字符位置
     }
-    
+    if (type == 0 && op == NULL){
+        return NULL;
+    }
     return op;
 }
 
