@@ -11,7 +11,7 @@
 
 //#define DEBUG_EXPR 1
 #define DEBUG_FIND 1
-
+#define PAREN 1
 uint32_t expr(char *e, bool *success);
 int eval(char* p, char* q);
 // 添加 eval_token 函数的前向声明，保持一致的静态性质
@@ -176,9 +176,15 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     // 从右到左扫描表达式字符串
     for(c = q; c >= p; c--) {
         if (*c == ')') {
+            #ifdef PAREN
+                printf("check')'\n");
+            #endif
             paren_count++;
         }
         else if (*c == '(') {
+            #ifdef PAREN
+                printf("check'('\n");
+            #endif
             paren_count--;
         }
         
