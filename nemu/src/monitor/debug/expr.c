@@ -228,7 +228,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
 }
-
+int eval_register(int p,int q);
 // 修复 eval 函数中的子表达式范围检查逻辑
 int eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
@@ -388,6 +388,9 @@ int eval_token(int p, int q) {
     char expr_str[256] = {0};
     int pos = 0;
     int i;
+
+    eval_register(p,q);
+
     for (i = p; i <= q; i++) {
         if (tokens[i].type != NOTYPE) {
             // 检查缓冲区溢出
@@ -405,4 +408,25 @@ int eval_token(int p, int q) {
         return 0;
     }
     return eval(expr_str, expr_str + pos - 1);
+}
+
+int eval_register(int p,int q){
+    if(p==q && tokens[p].type == REGISTER){
+        char *reg_name = tokens[p].str;
+        if (strcmp(reg_name, "eax") == 0) return cpu.eax;
+        else if (strcmp(reg_name, "ecx") == 0) return cpu.ecx;
+        else if (strcmp(reg_name, "edx") == 0) return cpu.edx;
+        else if (strcmp(reg_name, "ebx") == 0) return cpu.ebx;
+        else if (strcmp(reg_name, "esp") == 0) return cpu.esp;
+        else if (strcmp(reg_name, "ebp") == 0) return cpu.ebp;
+        else if (strcmp(reg_name, "esi") == 0) return cpu.esi;
+        else if (strcmp(reg_name, "edi") == 0) return cpu.edi;
+        else if (strcmp(reg_name, "eip") == 0) return cpu.eip;
+        else {
+            printf("Unknown register: %s\n", reg_name);
+            return -1;
+        }
+    }
+    // 添加默认返回语句
+    return -1;
 }
