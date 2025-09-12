@@ -123,7 +123,7 @@ static bool make_token(char *e) {
                         tokens[nr_token].str[substr_len] = '\0';
                         nr_token++;
                 }
-                position += substr_len; // 保留这一行
+                position += substr_len;
                 break;
 			}
 		}
@@ -172,23 +172,9 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     int min_prio = 1000000;
     int type = 0;
     char *c;
-    int paren_count = 0; // 跟踪括号嵌套深度
 
     // 从右到左扫描表达式字符串
     for(c = q; c >= p; c--) {
-        // 跳过括号内的内容
-        if (*c == ')') {
-            paren_count++;
-        }
-        else if (*c == '(') {
-            paren_count--;
-        }
-        
-        // 如果在括号内部，跳过当前字符
-        if (paren_count != 0) {
-            continue;
-        }
-
         int prio = 1000000;
         
         if (*c == '+' || *c == '-') {
@@ -203,7 +189,9 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             prio = 0; // == 优先级最低
             type = EQ;
         }
-        
+        if(type ==0 ){
+            return NULL;
+        }
         if(prio <= min_prio) {
             min_prio = prio;
             op = c;
@@ -246,7 +234,7 @@ int eval(char* p, char* q) {
     }
     else if (check_parentheses(p, q)) {
         /*两边都是括号就递归到括号内的表达式继续检查*/
-        // 确保括号内部仍然是有效的表达式范围
+        
         if (p + 1 > q - 1) {
             printf("Empty parentheses\n");
             return -1;
@@ -254,7 +242,7 @@ int eval(char* p, char* q) {
         return eval(p + 1, q - 1);
     }
     else {
-        int op_type = 0;
+        int op_type = -1;
         char* op = find_dominate_op(p, q, &op_type);
         if (op == NULL) {
             // 将整个字符串转换为数字
@@ -351,7 +339,6 @@ bool check_parentheses(char* p, char* q) {
     return (left == 0);
 }
 
-// 修复eval_token函数：参数类型从char*改为int，避免指针转换错误
 int eval_token(int p, int q) {
     // 构建一个临时字符串来传递给现有的 eval 函数
     char expr_str[256] = {0};
