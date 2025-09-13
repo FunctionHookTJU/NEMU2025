@@ -356,6 +356,9 @@ long eval_register(int p,int q){
 long eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
     if (p == NULL || q == NULL || p > q) {
+        if(p == NULL)printf("p==NULL");
+        else if (q==NULL)printf("q==NULL");
+        else if (p>q)printf("p>q,%s > %s",p,q);
         printf("invalid expression\n");
         return -1;
     }
