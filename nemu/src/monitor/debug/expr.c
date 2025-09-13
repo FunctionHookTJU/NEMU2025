@@ -332,7 +332,7 @@ long eval_token(int p, int q) {
         // 验证括号是否匹配
         int count = 0;
         bool valid = true;
-        int i=0;
+        int i;
         for (i = p; i <= q; i++) {
             if (tokens[i].type == LEF) count++;
             if (tokens[i].type == RIG) count--;
@@ -354,7 +354,7 @@ long eval_token(int p, int q) {
     int op_pos = -1;
     int min_priority = 10;
     int in_paren = 0;
-    int i = 0;
+    int i;
     for (i = p; i <= q; i++) {
         if (tokens[i].type == LEF) {
             in_paren++;
