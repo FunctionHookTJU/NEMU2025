@@ -303,7 +303,6 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     return op;
 }
 
-// 2. 修改eval_token函数
 long eval_token(int p, int q) {
     // 检查是否是单个寄存器
     if (p == q && tokens[p].type == REGISTER) {
@@ -312,7 +311,7 @@ long eval_token(int p, int q) {
     }
     
     // 构建一个临时字符串来传递给现有的 eval 函数
-    char expr_str[256] = {0};
+    char expr_str[512] = {0};
     int pos = 0;
     int i;
 
@@ -327,7 +326,8 @@ long eval_token(int p, int q) {
                 }
                 sprintf(expr_str + pos, "%ld", eval_register(i, i)); // 改为%ld格式
                 pos += strlen(expr_str + pos);
-            } else {
+            }
+            else {
                 // 检查缓冲区溢出
                 if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
                     printf("Expression too long\n");
