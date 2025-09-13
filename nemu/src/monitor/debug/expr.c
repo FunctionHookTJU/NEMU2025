@@ -263,8 +263,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             prio = 1;
             type = NEQ;
             op = c - 1;  // 固定返回'!'的位置
-            c--;         // 必须保留c--跳过第二个字符
-            break;       // 立即终止当前字符处理
+            c--;         // 必须保留c--跳过第二个字
         }
         else if (c > p && *c == '&' && *(c-1) == '&') {  // && 运算符
             prio = 0;  // 优先级高于 || 但低于 ==/!= 
