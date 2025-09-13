@@ -185,20 +185,18 @@ static bool make_token(char *e) {
 }
 
 uint32_t expr(char *e, bool *success) {
- if (!make_token(e)) {
-     *success = false;
-     return 0;
- }
+    if (!make_token(e)) {
+        *success = false;
+        return 0;
+    }
 
- /* 移除冗余的token类型转换代码 */
- 
- long result = eval_token(0, nr_token - 1);
- if (result == -1) {
-     *success = false;
-     return 0;
- }
- *success = true;
- return result;
+    long result = eval_token(0, nr_token - 1);
+    if (result == -1) {
+        *success = false;
+        return 0;
+    }
+    *success = true;
+    return result;
 }
 /*expr->eval_token->eval*/
 
