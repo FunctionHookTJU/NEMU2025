@@ -228,16 +228,23 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             prio = 3; // 乘除余优先级高
             type = *c;
         }
-        else if (c > p  && *(c-1) == '=') {
+        else if (c > p && *c == '=' && *(c-1) == '=') {
             prio = 1; // == 优先级最低
-            if(*c == '=')
-                type = EQ;
-            else if(*c == '!')
-                type = NEQ;
+            type = EQ;
         }
+        else if(c > p&& *c == '=' && *c-1 == '!'){
+            prio = 1;
+            type =NEQ;
+        }
+        else if (c > p && *c == '&' && *(c-1) == '&') {  // && 运算符
+            prio = 0;  // 优先级高于 || 但低于 ==/!=
+            type = AND;
+            c--;  // 跳过第二个 &
+}
         else if(c >p && *c == '|'&& *(c-1) == '|'){
             prio = -1;
             type = OR;
+            c--;
         }
         //if(type ==0 ){
         //    return NULL;
@@ -432,14 +439,10 @@ long eval(char* p, char* q) {
                     return -1;
                 }
                 return left / right;
-            case '%':
-                if (right == 0) {
-                    printf("Modulo by zero\n");
-                    return -1;
-                }
-                return left % right;
-            case 257: // 使用数值字面量代替EQ宏
+            case EQ: // 使用数值字面量代替EQ宏
                 return left == right;
+            case NEQ:
+                return left != right;
             default:
                 printf("Unknown operator\n");
                 return -1;
