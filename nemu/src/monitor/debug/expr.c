@@ -143,7 +143,7 @@ static bool make_token(char *e) {
                     token_type = NEG;
                 }
                 
-                if (token_type == MUL && (position == 0 || 
+                else if (token_type == MUL && (position == 0 || 
                     (nr_token > 0 && (tokens[nr_token-1].type == LEF || 
                      tokens[nr_token-1].type == ADD || tokens[nr_token-1].type == SUB || 
                      tokens[nr_token-1].type == MUL || tokens[nr_token-1].type == DIV || 
@@ -154,9 +154,9 @@ static bool make_token(char *e) {
                     // 如果乘号在表达式开头，或者前面是左括号或其他运算符，则作为指针解引用
                     token_type = POINTER;
                 }
-
+                
                 /* 记录token */
-                if (token_type != NOTYPE) {
+                else if (token_type != NOTYPE) {
                     tokens[nr_token].type = token_type;
                     if (token_type == REGISTER) {
                         strncpy(tokens[nr_token].str, reg_p, substr_len - 1);
@@ -260,6 +260,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         else if(c > p&& *c == '=' && *(c-1) == '!'){
             prio = 1;
             type =NEQ;
+            c--;  // 添加这一行，跳过第二个字符
         }
         else if (c > p && *c == '&' && *(c-1) == '&') {  // && 运算符
             prio = 0;  // 优先级高于 || 但低于 ==/!= 
