@@ -438,18 +438,17 @@ long eval(char* p, char* q) {
         if (op_type == NOT) {
             // 处理一元操作符情况（!和负数）
             if (op + 1 > q) {
-                printf("Invalid right subexpression for unary operator %s\n",c);
+                printf("Invalid right subexpression for unary operator %c\n", *op);
                 return -1;
             }
             long right = eval(op + 1, q);
             if (right == -1) return -1;
-            return !right; // 逻辑非运算  
-            
+            return right == 0 ? 1 : 0; // 使用明确的条件判断而不是直接的!操作符
         }
         else if (*op == '*' && is_unary_deref_op(op, p)) {
             // 处理一元操作符情况（指针解引用）
             if (op + 1 > q) {
-                printf("Invalid right subexpression for unary operator%s\n",c);
+                printf("Invalid right subexpression for unary operator at %s\n",c);
                 return -1;
             }
             long right = eval(op + 1, q);//计算出后续表达式的值
@@ -458,7 +457,7 @@ long eval(char* p, char* q) {
         }
         else if (*op == '-' && is_unary_deref_op(op,p)){
             if (op + 1 > q) {
-                printf("Invalid right subexpression for unary operator%s\n",c);
+                printf("Invalid right subexpression for unary operator at %s\n",c);
                 return -1;
             }
             long right = eval(op+1,q);
@@ -492,9 +491,10 @@ long eval(char* p, char* q) {
                         return -1;
                     }
                     return left / right;
-                case EQ:  return left == right;
-                case NEQ: return left != right;
-                case AND: return left && right;
+                case EQ:  return left == right ? 1 : 0;
+                case NEQ: return left != right ? 1 : 0;
+                case AND: return (left && right) ? 1 : 0;
+                case OR:  return (left || right) ? 1 : 0;
                 default:
                     printf("Unknown operator\n");
                     return -1;
