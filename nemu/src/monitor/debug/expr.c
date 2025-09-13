@@ -202,13 +202,13 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     for(c = q; c >= p; c--) {
         if (*c == ')') {
             #ifdef PAREN
-                printf("after%c check')'\n",*c-1);
+                printf(" check')'\n");
             #endif
             paren_count++;
         }
         else if (*c == '(') {
             #ifdef PAREN
-                printf("after%c check'('\n",*c-1);
+                printf("  check'('\n");
             #endif
             paren_count--;
         }
@@ -221,16 +221,23 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         int prio = 1000000;
         
         if (*c == '+' || *c == '-') {
-            prio = 1; // 加减法优先级低
+            prio = 2; // 加减法优先级低
             type = *c;
         }
-        else if (*c == '*' || *c == '/' || *c == '%') {
-            prio = 2; // 乘除余优先级高
+        else if (*c == '*' || *c == '/') {
+            prio = 3; // 乘除余优先级高
             type = *c;
         }
-        else if (c > p && *c == '=' && *(c-1) == '=') {
-            prio = 0; // == 优先级最低
-            type = EQ;
+        else if (c > p  && *(c-1) == '=') {
+            prio = 1; // == 优先级最低
+            if(*c == '=')
+                type = EQ;
+            else if(*c == '!')
+                type = NEQ;
+        }
+        else if(c >p && *c == '|'&& *(c-1) == '|'){
+            prio = -1;
+            type = OR;
         }
         //if(type ==0 ){
         //    return NULL;
