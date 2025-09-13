@@ -489,9 +489,11 @@ long eval(char* p, char* q) {
             if (left == -1 || right == -1) {
                 return -1;
             }
-            
+            printf("%ld www %ld",left,right);
             switch (op_type) {
-                case '+': return left + right;
+                case '+': 
+                    printf("%ldADD%ld",left,right);
+                    return left + right;
                 case '-': return left - right;
                 case '*': return left * right;
                 case '/':
