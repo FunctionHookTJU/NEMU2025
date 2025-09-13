@@ -478,14 +478,14 @@ long eval(char* p, char* q) {
                 printf("Invalid left subexpression\n");
                 return -1;
             }
-            long right;
+            char *right_start;
             if (op_type == EQ || op_type == NEQ || op_type == AND || op_type == OR) {
                 // 双字符操作符，跳过两个字符
-                right = eval(op + 2, q);
+                right_start = op + 2;
             } 
             else {
                 // 单字符操作符，跳过一个字符
-                right = eval(op + 1, q);
+                right_start = op + 1;
             }
             if (op + 1 > q) {
                 printf("Invalid right subexpression\n");
@@ -493,7 +493,7 @@ long eval(char* p, char* q) {
             }
             
             long left = eval(p, op - 1);
-            
+            long right = eval(right_start, q);
             
             if (left == -1 || right == -1) {
                 return -1;
