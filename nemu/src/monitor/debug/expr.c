@@ -291,6 +291,13 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         }
         return op - 1; // 返回 == 的第一个字符位置
     }
+    // 添加处理 != 操作符的特殊情况
+    if (op != NULL && *op == '=' && op > p && *(op-1) == '!') {
+        if (op_type != NULL) {
+            *op_type = NEQ;
+        }
+        return op - 1; // 返回 != 的第一个字符位置
+    }
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
 }
