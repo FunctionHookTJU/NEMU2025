@@ -298,7 +298,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             *op_type = NEQ;
             type = 0;
         }
-        return op; 
+        return op - 1; 
     }
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
@@ -478,22 +478,9 @@ long eval(char* p, char* q) {
                 printf("Invalid left subexpression\n");
                 return -1;
             }
-            char *right_start;
-            if (op_type == EQ || op_type == NEQ || op_type == AND || op_type == OR) {
-                // 双字符操作符，跳过两个字符
-                right_start = op + 2;
-            } 
-            else {
-                // 单字符操作符，跳过一个字符
-                right_start = op + 1;
-            }
-            if (op + 1 > q) {
-                printf("Invalid right subexpression\n");
-                return -1;
-            }
             
             long left = eval(p, op - 1);
-            long right = eval(right_start, q);
+            long right = eval(op + 1, q);
             
             if (left == -1 || right == -1) {
                 return -1;
