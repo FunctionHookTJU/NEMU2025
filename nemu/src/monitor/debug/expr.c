@@ -55,9 +55,12 @@ static struct rule {
 	/* TODO: Add more rules.
 	 * Pay attention to the precedence level of different rules.
 	 */
-	{" +",	NOTYPE},				// spaces
-	{"\\+", ADD},	/*转义字符*/   	// plus
-	{"==", EQ},					// equal
+	{" +",	NOTYPE},			// spaces
+	{"==", EQ},				// equal
+	{"!=", NEQ},	/*!=*/
+	{"&&", AND},	/*&&*/
+	{"||", OR},	/*||*/
+	{"\\+", ADD},	/*转义字符*/    	// plus
 	{"\\-",SUB},
 	{"\\*",MUL},
 	{"\\/",DIV},
@@ -65,16 +68,12 @@ static struct rule {
 	{"\\(",LEF},
 	{"\\)",RIG},
 	{"0[xX][0-9a-fA-F]+", HEXNUM},    // 十六进制数
-	{"[0-9]+",NUM},					// 十进制数
+	{"[0-9]+",NUM},				// 十进制数
 	{"[a-zA-Z_][a-zA-Z0-9_]*", IDENTIFIER}, // 标识符
     {"\\$[a-zA-Z]+", REGISTER}, 
-    {"!=", NEQ},/*!=*/
-    {"&&", AND},/*&&*/
-    {"||", OR},/*||*/
-    {"!", NOT},/*!*/
+    {"!", NOT},	/*!*/
     {"\\*", POINTER},
     {"\\-", NEG},
-
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -114,17 +113,26 @@ static bool make_token(char *e) {
     nr_token = 0;
 
     while(e[position] != '\0') {
-        /* Try all rules one by one. */
+         /* Try all rules one by one. */
         for(i = 0; i < NR_REGEX; i ++) {
             if(regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
                 char *substr_start = e + position;
                 int substr_len = pmatch.rm_eo;
+             
+                // 避免匹配空字符串
+                if (substr_len == 0) {
+                // 只有空格规则允许匹配空字符串
+                    if (rules[i].token_type != NOTYPE) {
+                        break;
+                    }
+                }
+             
                 char *reg_p = e + position + 1;
                 Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s", i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
-                /* 确定token类型 */
+             /* 确定token类型 */
                 int token_type = rules[i].token_type;
-                
+             
                 /* 特殊处理：区分一元操作符和二元操作符 */
                 if (token_type == SUB && (position == 0 || 
                     (nr_token > 0 && (tokens[nr_token-1].type == LEF || 
@@ -137,83 +145,62 @@ static bool make_token(char *e) {
                     // 如果减号在表达式开头，或者前面是左括号或其他运算符，则作为一元负号
                     token_type = NEG;
                 }
-                
+             
                 if (token_type == MUL && (position == 0 || 
                     (nr_token > 0 && (tokens[nr_token-1].type == LEF || 
-                    tokens[nr_token-1].type == ADD || tokens[nr_token-1].type == SUB || 
-                    tokens[nr_token-1].type == MUL || tokens[nr_token-1].type == DIV || 
-                    tokens[nr_token-1].type == MOD || tokens[nr_token-1].type == NOT || 
-                    tokens[nr_token-1].type == NEG || tokens[nr_token-1].type == AND || 
-                    tokens[nr_token-1].type == OR || tokens[nr_token-1].type == EQ || 
-                    tokens[nr_token-1].type == NEQ)))) {
+                     tokens[nr_token-1].type == ADD || tokens[nr_token-1].type == SUB || 
+                     tokens[nr_token-1].type == MUL || tokens[nr_token-1].type == DIV || 
+                     tokens[nr_token-1].type == MOD || tokens[nr_token-1].type == NOT || 
+                     tokens[nr_token-1].type == NEG || tokens[nr_token-1].type == AND || 
+                     tokens[nr_token-1].type == OR || tokens[nr_token-1].type == EQ || 
+                     tokens[nr_token-1].type == NEQ)))) {
                     // 如果乘号在表达式开头，或者前面是左括号或其他运算符，则作为指针解引用
-                    token_type = POINTER;
+                     token_type = POINTER;
                 }
 
-                /* 记录token */
-                if (token_type != NOTYPE) {
-                    tokens[nr_token].type = token_type;
-                    if (token_type == REGISTER) {
-                        strncpy(tokens[nr_token].str, reg_p, substr_len - 1);
-                        tokens[nr_token].str[substr_len - 1] = '\0';
-                    } else {
-                        strncpy(tokens[nr_token].str, substr_start, substr_len);
-                        tokens[nr_token].str[substr_len] = '\0';
-                    }
-                    nr_token++;
-                }
-                
-                position += substr_len;
-                break;
-            }
-        }
-        
-        // 如果没有匹配到任何规则，解析失败
-        if (i == NR_REGEX) {
-            printf("no match at position %d\n", position);
-            return false;
-        }
-    }
-    
-    return true;
+             /* 记录token */
+             if (token_type != NOTYPE) {
+                 tokens[nr_token].type = token_type;
+                 if (token_type == REGISTER) {
+                     strncpy(tokens[nr_token].str, reg_p, substr_len - 1);
+                     tokens[nr_token].str[substr_len - 1] = '\0';
+                 } else {
+                     strncpy(tokens[nr_token].str, substr_start, substr_len);
+                     tokens[nr_token].str[substr_len] = '\0';
+                 }
+                 nr_token++;
+             }
+             
+             position += substr_len;
+             break;
+         }
+     }
+     
+     // 如果没有匹配到任何规则，解析失败
+     if (i == NR_REGEX) {
+         printf("no match at position %d\n", position);
+         return false;
+     }
+ }
+ 
+ return true;
 }
 
 uint32_t expr(char *e, bool *success) {
-    if (!make_token(e)) {
-        *success = false;
-        return 0;
-    }
+ if (!make_token(e)) {
+     *success = false;
+     return 0;
+ }
 
-    /* TODO: 插入用于计算表达式的代码。 */
-    int i;
-    // 遍历所有token，区分指针解引用和乘法操作符
-    for(i = 0; i < nr_token; i ++) {
-        // 如果当前token是'*'，并且满足以下条件之一，则视为解引用操作：
-        if(tokens[i].type == MUL && (i == 0 || tokens[i - 1].type == ADD || 
-                                     tokens[i - 1].type == SUB || tokens[i - 1].type == MUL || 
-                                     tokens[i - 1].type == DIV || tokens[i - 1].type == MOD || 
-                                     tokens[i - 1].type == EQ || tokens[i - 1].type == NEQ || 
-                                     tokens[i - 1].type == AND || tokens[i - 1].type == OR || 
-                                     tokens[i - 1].type == NOT || tokens[i - 1].type == LEF)) {
-            tokens[i].type = POINTER; // 使用POINTER类型表示解引用操作
-        }
-        if(tokens[i].type == SUB && (i == 0 || tokens[i - 1].type == ADD || 
-                                     tokens[i - 1].type == SUB || tokens[i - 1].type == MUL || 
-                                     tokens[i - 1].type == DIV || tokens[i - 1].type == MOD || 
-                                     tokens[i - 1].type == EQ || tokens[i - 1].type == NEQ || 
-                                     tokens[i - 1].type == AND || tokens[i - 1].type == OR || 
-                                     tokens[i - 1].type == NOT || tokens[i - 1].type == LEF)) {
-            tokens[i].type = NEG; // 使用POINTER类型表示解引用操作
-        }
-    }
-
-    long result = eval_token(0, nr_token - 1);
-    if (result == -1) {
-        *success = false;
-        return 0;
-    }
-    *success = true;
-    return result;
+ /* 移除冗余的token类型转换代码 */
+ 
+ long result = eval_token(0, nr_token - 1);
+ if (result == -1) {
+     *success = false;
+     return 0;
+ }
+ *success = true;
+ return result;
 }
 /*expr->eval_token->eval*/
 
