@@ -489,10 +489,10 @@ long eval(char* p, char* q) {
             if (left == -1 || right == -1) {
                 return -1;
             }
-            printf("%ld www %ld",left,right);
+            printf("%ld www %ld\n",left,right);
             switch (op_type) {
                 case '+': 
-                    printf("%ldADD%ld",left,right);
+                    printf("%ldADD%ld\n",left,right);
                     return left + right;
                 case '-': return left - right;
                 case '*': return left * right;
@@ -503,7 +503,7 @@ long eval(char* p, char* q) {
                     }
                     return left / right;
                 case EQ:  
-                    printf("%ldEQ%ld",left,right);
+                    printf("%ldEQ%ld\n",left,right);
                     return left == right ;
                 case NEQ: return left != right ;
                 case AND: return (left && right) ? 1 : 0;
