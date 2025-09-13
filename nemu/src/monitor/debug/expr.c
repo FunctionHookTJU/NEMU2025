@@ -253,24 +253,22 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             }// 乘除优先级
             type = *c;
         }
-        // 使用strstr函数识别==操作符
-        else if (c >= p && c+1 <= q && strstr(c, "==") == c) {
+        else if (c > p && *c == '=' && *(c-1) == '=') {
             prio = 1; // == 优先级最低
             type = EQ;
-            c--;  // 跳过第二个字符
         }
-        // 使用strstr函数识别!=操作符
-        else if (c >= p && c+1 <= q && strstr(c, "!=") == c) {
+        //char *substr_start = e + position;
+        else if(c > p&& *c == '=' && *(c-1) == '!'){
             prio = 1;
-            type = NEQ;
-            c--;  // 跳过第二个字符
+            type =NEQ;
+            c--;  // 添加这一行，跳过第二个字符
         }
-        else if (c >= p && c+1 <= q && strstr(c, "&&") == c) {  // && 运算符
+        else if (c > p && *c == '&' && *(c-1) == '&') {  // && 运算符
             prio = 0;  // 优先级高于 || 但低于 ==/!= 
             type = AND;
             c--;  // 跳过第二个 &
         }
-        else if (c >= p && c+1 <= q && strstr(c, "||") == c) {
+        else if(c >p && *c == '|'&& *(c-1) == '|'){
             prio = -1;
             type = OR;
             c--;
@@ -288,19 +286,19 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         }
     } 
     // 处理 == 操作符的特殊情况
-    if (op != NULL && strstr(op, "==") == op) {
+    if (op != NULL && *op == '=' && op > p && *(op-1) == '=') {
         if (op_type != NULL) {
             *op_type = EQ;
         }
-        return op; // 返回 == 的第一个字符位置
+        return op - 1; // 返回 == 的第一个字符位置
     }
     // 添加处理 != 操作符的特殊情况
-    if (op != NULL && strstr(op, "!=") == op) {
+    if (op != NULL && *op == '=' && op > p && *(op-1) == '!') {
         if (op_type != NULL) {
             *op_type = NEQ;
             type = 0;
         }
-        return op; // 返回 != 的第一个字符位置
+        return op - 1; // 返回 != 的第一个字符位置
     }
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
