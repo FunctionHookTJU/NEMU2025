@@ -424,7 +424,7 @@ long eval(char* p, char* q) {
         }
         
         // 确保左右子表达式范围有效
-        if (p > op - 1) {
+        if ((p > op - 1) && *p!='*' && *p!='!' && *p!= '-') {
             printf("Invalid left subexpression\n");
             return -1;
         }
