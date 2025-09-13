@@ -501,7 +501,7 @@ long eval(char* p, char* q) {
                     }
                     return left / right;
                 case EQ:  
-                    printf("%ld,==%ld",left,right);
+                    printf("%ldEQ%ld",left,right);
                     return left == right ;
                 case NEQ: return left != right ;
                 case AND: return (left && right) ? 1 : 0;
