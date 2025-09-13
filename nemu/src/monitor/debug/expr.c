@@ -498,8 +498,8 @@ long eval(char* p, char* q) {
                         return -1;
                     }
                     return left / right;
-                case EQ:  return left == right ? 1 : 0;
-                case NEQ: return left != right ? 1 : 0;
+                case EQ:  return left == right ;
+                case NEQ: return left != right ;
                 case AND: return (left && right) ? 1 : 0;
                 case OR:  return (left || right) ? 1 : 0;
                 default:
