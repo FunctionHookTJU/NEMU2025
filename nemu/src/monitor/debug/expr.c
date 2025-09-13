@@ -290,7 +290,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         if (op_type != NULL) {
             *op_type = EQ;
         }
-        return op - 1; // 返回 == 的第一个字符位置
+        return op; // 返回 == 的第一个字符位置
     }
     // 添加处理 != 操作符的特殊情况
     if (op != NULL && *op == '=' && op > p && *(op-1) == '!') {
@@ -298,7 +298,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             *op_type = NEQ;
             type = 0;
         }
-        return op - 1; // 返回 != 的第一个字符位置
+        return op; // 返回 != 的第一个字符位置
     }
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
@@ -489,7 +489,9 @@ long eval(char* p, char* q) {
             if (left == -1 || right == -1) {
                 return -1;
             }
+
             printf("%ld www %ld\n",left,right);
+
             switch (op_type) {
                 case '+': 
                     printf("%ldADD%ld\n",left,right);
