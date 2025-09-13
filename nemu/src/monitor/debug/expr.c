@@ -436,7 +436,7 @@ long eval(char* p, char* q) {
             }
         }
         // 确保左右子表达式范围有效
-        if (op_type == NOT || op_type == NEG) {
+        if (op_type == NOT) {
             // 处理一元操作符情况（!和负数）
             if (op + 1 > q) {
                 printf("Invalid right subexpression for unary operator\n");
@@ -444,13 +444,8 @@ long eval(char* p, char* q) {
             }
             long right = eval(op + 1, q);
             if (right == -1) return -1;
+            return !right; // 逻辑非运算  
             
-            if (op_type == NOT) {
-                return !right; // 逻辑非运算
-            } else {
-                // 使用简单的else确保总有返回值
-                return -right; // 负数运算
-            }
         }
         else if (*op == '*' && is_unary_deref_op(op, p)) {
             // 处理一元操作符情况（指针解引用）
