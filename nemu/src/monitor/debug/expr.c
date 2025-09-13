@@ -387,7 +387,6 @@ long eval(char* p, char* q) {
         printf("Global parentheses mismatch: %d more opening brackets than closing brackets\n", global_left);
         return -1;
     }
-
     else if (p == q) {
         // 处理单个字符的情况，确保是数字
         if (*p >= '0' && *p <= '9') {
@@ -431,20 +430,35 @@ long eval(char* p, char* q) {
         }
         
         // 确保左右子表达式范围有效
-        if ((p > op - 1) && *p!='*' && *p!='!' && *p!= '-') {
-            printf("Invalid left subexpression\n");
-            return -1;
+        if (*op == '*' && (op == p || *(op-1) == '(' || *(op-1) == '+' || 
+        *(op-1) == '-' || *(op-1) == '*' || *(op-1) == '/' || 
+        (op > p+1 && *(op-1) == '=' && (*(op-2) == '!' || *(op-2) == '=')) ||
+        (op > p+1 && *(op-1) == '|' && *(op-2) == '|') || 
+        (op > p+1 && *(op-1) == '&' && *(op-2) == '&') || 
+        *(op-1) == '!')) {
+        // 处理一元操作符情况（指针解引用）
+        if (op + 1 > q) {
+        printf("Invalid right subexpression for unary operator\n");
+        return -1;
+        }
+        long right = eval(op + 1, q);
+        if (right == -1) return -1;
+        return hwaddr_read(right, 4);
+        }
+        else {
+        // 处理二元操作符情况
+        if (p > op - 1) {
+        printf("Invalid left subexpression\n");
+        return -1;
         }
         if (op + 1 > q) {
-            printf("Invalid right subexpression\n");
-            return -1;
+        printf("Invalid right subexpression\n");
+        return -1;
         }
         
-        // 修改left和right为long类型
         long left = eval(p, op - 1);
         long right = eval(op + 1, q);
         
-        // 检查子表达式的计算结果是否有效
         if (left == -1 || right == -1) {
             return -1;
         }
@@ -452,28 +466,20 @@ long eval(char* p, char* q) {
         switch (op_type) {
             case '+': return left + right;
             case '-': return left - right;
-            case '*': 
-                if (op == p || *(op-1) == '(' || *(op-1) == '+' || 
-                    *(op-1) == '-' || *(op-1) == '*' || *(op-1) == '/' || 
-                    (op > p+1 && *(op-1) == '=' && (*(op-2) == '!' || *(op-2) == '=')) ||
-                    (op > p+1 && *(op-1) == '|' && *(op-2) == '|') || 
-                    (op > p+1 && *(op-1) == '&' && *(op-2) == '&') || 
-                    *(op-1) == '!') {
-                    return hwaddr_read(right, 4);    
-                }
-                else return left * right;
+            case '*': return left * right;
             case '/':
-                if (right == 0) {
-                    printf("Division by zero\n");
-                    return -1;
-                }
+            if (right == 0) {
+                printf("Division by zero\n");
+                return -1;
+            }
                 return left / right;
-            case EQ:  return left == right;
-            case NEQ: return left != right;
-            case AND: return left && right;
-            default:
+                case EQ:  return left == right;
+                case NEQ: return left != right;
+                case AND: return left && right;
+                default:
                 printf("Unknown operator\n");
                 return -1;
+            }
         }
     }
 }
