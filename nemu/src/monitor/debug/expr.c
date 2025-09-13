@@ -295,6 +295,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     if (op != NULL && *op == '=' && op > p && *(op-1) == '!') {
         if (op_type != NULL) {
             *op_type = NEQ;
+            type = 0;
         }
         return op - 1; // 返回 != 的第一个字符位置
     }
