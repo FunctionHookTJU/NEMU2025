@@ -298,7 +298,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             *op_type = NEQ;
             type = 0;
         }
-        return op - 1; 
+        return op; 
     }
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
