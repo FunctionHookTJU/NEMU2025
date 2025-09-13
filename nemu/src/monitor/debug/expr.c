@@ -36,6 +36,7 @@ enum {
     OR =266, /*||*/
     NOT = 267, /*!*/
     POINTER = 268,
+    NEG  = 269,
     
 	/* TODO: Add more token types */
 
@@ -67,6 +68,8 @@ static struct rule {
     {"||", OR},/*||*/
     {"!", NOT},/*!*/
     {"\\*", POINTER},
+    {"\\-", NEG},
+
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -443,6 +446,8 @@ long eval(char* p, char* q) {
                 return left == right;
             case NEQ:
                 return left != right;
+            case AND:
+                return left && right;
             default:
                 printf("Unknown operator\n");
                 return -1;
