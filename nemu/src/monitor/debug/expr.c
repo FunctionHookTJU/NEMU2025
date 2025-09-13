@@ -155,8 +155,8 @@ static bool make_token(char *e) {
                     token_type = POINTER;
                 }
                 
-                /* 记录token */
-                else if (token_type != NOTYPE) {
+                /* 记录token - 无论token类型是否被修改为一元操作符，都需要记录 */
+                if (token_type != NOTYPE) {
                     tokens[nr_token].type = token_type;
                     if (token_type == REGISTER) {
                         strncpy(tokens[nr_token].str, reg_p, substr_len - 1);
