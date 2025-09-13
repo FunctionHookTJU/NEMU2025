@@ -197,6 +197,14 @@ uint32_t expr(char *e, bool *success) {
                                      tokens[i - 1].type == NOT || tokens[i - 1].type == LEF)) {
             tokens[i].type = POINTER; // 使用POINTER类型表示解引用操作
         }
+        if(tokens[i].type == SUB && (i == 0 || tokens[i - 1].type == ADD || 
+                                     tokens[i - 1].type == SUB || tokens[i - 1].type == MUL || 
+                                     tokens[i - 1].type == DIV || tokens[i - 1].type == MOD || 
+                                     tokens[i - 1].type == EQ || tokens[i - 1].type == NEQ || 
+                                     tokens[i - 1].type == AND || tokens[i - 1].type == OR || 
+                                     tokens[i - 1].type == NOT || tokens[i - 1].type == LEF)) {
+            tokens[i].type = NEG; // 使用POINTER类型表示解引用操作
+        }
     }
 
     long result = eval_token(0, nr_token - 1);
