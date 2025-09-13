@@ -366,8 +366,7 @@ long eval(char* p, char* q) {
     int global_left = 0;
     int max_depth = 0;
     char *c;
-    for(c=p;c<=q;c++){
-        
+    for(c=p;c<=q;c++){ 
         if(*c=='('){
             global_left++;
             if (global_left > max_depth) max_depth = global_left;
@@ -426,34 +425,50 @@ long eval(char* p, char* q) {
             }
         }
         // 确保左右子表达式范围有效
-        if (*op == '*' && is_unary_deref_op(op,p)) {
-        // 处理一元操作符情况（指针解引用）
+        if (op_type == NOT || op_type == NEG) {
+            // 处理一元操作符情况（!和负数）
             if (op + 1 > q) {
                 printf("Invalid right subexpression for unary operator\n");
                 return -1;
             }
             long right = eval(op + 1, q);
             if (right == -1) return -1;
-                return hwaddr_read(right, 4);
+            
+            if (op_type == NOT) {
+                return !right; // 逻辑非运算
+            } else {
+                // 使用简单的else确保总有返回值
+                return -right; // 负数运算
             }
-            else {
-                // 处理二元操作符情况
-                if (p > op - 1) {
+        }
+        else if (*op == '*' && is_unary_deref_op(op, p)) {
+            // 处理一元操作符情况（指针解引用）
+            if (op + 1 > q) {
+                printf("Invalid right subexpression for unary operator\n");
+                return -1;
+            }
+            long right = eval(op + 1, q);
+            if (right == -1) return -1;
+            return hwaddr_read(right, 4);
+        }
+        else {
+            // 处理二元操作符情况
+            if (p > op - 1) {
                 printf("Invalid left subexpression\n");
                 return -1;
             }
             if (op + 1 > q) {
                 printf("Invalid right subexpression\n");
-            return -1;
+                return -1;
             }
-        
+            
             long left = eval(p, op - 1);
             long right = eval(op + 1, q);
-        
+            
             if (left == -1 || right == -1) {
                 return -1;
             }
-        
+            
             switch (op_type) {
                 case '+': return left + right;
                 case '-': return left - right;
