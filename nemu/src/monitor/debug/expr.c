@@ -107,54 +107,75 @@ Token tokens[32];
 int nr_token;/*计数器，表示当前已经解析出的有效标记数量*/
 
 static bool make_token(char *e) {
-	int position = 0;
-	int i;
-	regmatch_t pmatch;
+    int position = 0;
+    int i;
+    regmatch_t pmatch;
 
-	nr_token = 0;
+    nr_token = 0;
 
-	while(e[position] != '\0') {
-		/* Try all rules one by one. */
-		for(i = 0; i < NR_REGEX; i ++) {/*NR_REGEX表示规则的数量*/
-			if(regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-				char *substr_start = e + position;
-				int substr_len = pmatch.rm_eo;
-                char *reg_p = e+ position +1;
-				Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s", i, rules[i].regex, position, substr_len, substr_len, substr_start);
-				// 删除重复的 position += substr_len 行
+    while(e[position] != '\0') {
+        /* Try all rules one by one. */
+        for(i = 0; i < NR_REGEX; i ++) {
+            if(regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
+                char *substr_start = e + position;
+                int substr_len = pmatch.rm_eo;
+                char *reg_p = e + position + 1;
+                Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s", i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
-				/* TODO: Now a new token is recognized with rules[i]. Add codes
-				 * to record the token in the array `tokens'. For certain types
-				 * of tokens, some extra actions should be performed.此处添加新的类型
-				 */
-				switch(rules[i].token_type){
-                    case NOTYPE:break;
-                    case REGISTER:
-                        tokens[nr_token].type = rules[i].token_type;
-                        //tokens[nr_token].priority = rules[i].priority;
-                        strncpy(tokens[nr_token].str,reg_p,substr_len-1);
-                        tokens[nr_token].str[substr_len-1]='\0';
-                        nr_token++;
-                        break;
-                    default:
-                        tokens[nr_token].type = rules[i].token_type;
-                        //tokens[nr_token].priority = rules[i].priority;
-                        strncpy(tokens[nr_token].str,substr_start,substr_len);
-                        tokens[nr_token].str[substr_len] = '\0';
-                        nr_token++;
+                /* 确定token类型 */
+                int token_type = rules[i].token_type;
+                
+                /* 特殊处理：区分一元操作符和二元操作符 */
+                if (token_type == SUB && (position == 0 || 
+                    (nr_token > 0 && (tokens[nr_token-1].type == LEF || 
+                    tokens[nr_token-1].type == ADD || tokens[nr_token-1].type == SUB || 
+                    tokens[nr_token-1].type == MUL || tokens[nr_token-1].type == DIV || 
+                    tokens[nr_token-1].type == MOD || tokens[nr_token-1].type == NOT || 
+                    tokens[nr_token-1].type == NEG || tokens[nr_token-1].type == AND || 
+                    tokens[nr_token-1].type == OR || tokens[nr_token-1].type == EQ || 
+                    tokens[nr_token-1].type == NEQ)))) {
+                    // 如果减号在表达式开头，或者前面是左括号或其他运算符，则作为一元负号
+                    token_type = NEG;
                 }
+                
+                if (token_type == MUL && (position == 0 || 
+                    (nr_token > 0 && (tokens[nr_token-1].type == LEF || 
+                    tokens[nr_token-1].type == ADD || tokens[nr_token-1].type == SUB || 
+                    tokens[nr_token-1].type == MUL || tokens[nr_token-1].type == DIV || 
+                    tokens[nr_token-1].type == MOD || tokens[nr_token-1].type == NOT || 
+                    tokens[nr_token-1].type == NEG || tokens[nr_token-1].type == AND || 
+                    tokens[nr_token-1].type == OR || tokens[nr_token-1].type == EQ || 
+                    tokens[nr_token-1].type == NEQ)))) {
+                    // 如果乘号在表达式开头，或者前面是左括号或其他运算符，则作为指针解引用
+                    token_type = POINTER;
+                }
+
+                /* 记录token */
+                if (token_type != NOTYPE) {
+                    tokens[nr_token].type = token_type;
+                    if (token_type == REGISTER) {
+                        strncpy(tokens[nr_token].str, reg_p, substr_len - 1);
+                        tokens[nr_token].str[substr_len - 1] = '\0';
+                    } else {
+                        strncpy(tokens[nr_token].str, substr_start, substr_len);
+                        tokens[nr_token].str[substr_len] = '\0';
+                    }
+                    nr_token++;
+                }
+                
                 position += substr_len;
                 break;
-			}
-		}
-
-		if(i == NR_REGEX) {
-			printf("no match at position %d\n%s\n%*.s^\n", position, e, position, "");
-			return false;
-		}
-	}
-
-	return true; 
+            }
+        }
+        
+        // 如果没有匹配到任何规则，解析失败
+        if (i == NR_REGEX) {
+            printf("no match at position %d\n", position);
+            return false;
+        }
+    }
+    
+    return true;
 }
 
 uint32_t expr(char *e, bool *success) {
