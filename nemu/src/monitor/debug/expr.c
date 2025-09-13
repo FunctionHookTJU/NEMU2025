@@ -233,10 +233,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
 
         int prio = 1000000;
         /*一元负号处理*/
-        if(*c == '-' && (c == p || *(c-1) == '(' || *(c-1) == '+' || 
-            *(c-1) == '-' || *(c-1) == '*' || *(c-1) == '/' || 
-            *(c-1) == '=' || *(c-1) == '!' || *(c-1) == '&' || 
-            *(c-1) == '|')){
+        if(*c == '-' && is_unary_deref_op(c,p)){
             prio = 5;
             type = NEG;
         }
@@ -251,7 +248,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
         else if (*c == '*' || *c == '/') {
             if (c == p || is_unary_deref_op(c, p)) {
                 // 指针解引用操作符优先级高于乘法
-                 prio = 4; // 比乘除优先级更高
+                prio = 4; // 比乘除优先级更高
             } 
             else{
                 prio = 3; 
@@ -262,15 +259,15 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             prio = 1; // == 优先级最低
             type = EQ;
         }
-        else if(c > p&& *c == '=' && *c-1 == '!'){
+        else if(c > p&& *c == '=' && *(c-1) == '!'){
             prio = 1;
             type =NEQ;
         }
         else if (c > p && *c == '&' && *(c-1) == '&') {  // && 运算符
-            prio = 0;  // 优先级高于 || 但低于 ==/!=
+            prio = 0;  // 优先级高于 || 但低于 ==/!= 
             type = AND;
             c--;  // 跳过第二个 &
-}
+        }
         else if(c >p && *c == '|'&& *(c-1) == '|'){
             prio = -1;
             type = OR;
