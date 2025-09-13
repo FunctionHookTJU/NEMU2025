@@ -57,7 +57,8 @@ static struct rule {
 	 */
 	{" +",	NOTYPE},			// spaces
 	{"==", EQ},				// equal
-	{"!=", NEQ},	/*!=*/
+	{"!=", NEQ},  // 将此规则移到'!'规则之前
+	{"!", NOT},   
 	{"&&", AND},	/*&&*/
 	{"||", OR},	/*||*/
 	{"\\+", ADD},	/*转义字符*/    	// plus
@@ -258,10 +259,11 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             type = EQ;
         }
         //char *substr_start = e + position;
-        else if(c > p&& *c == '=' && *(c-1) == '!'){
+        else if(c > p && *c == '=' && *(c-1) == '!') {
             prio = 1;
-            type =NEQ;
-            //c--;  // 添加这一行，跳过第二个字符
+            type = NEQ;
+            op = c - 1;  // 指向'!'字符
+            c--;         // 跳过第二个字符
         }
         else if (c > p && *c == '&' && *(c-1) == '&') {  // && 运算符
             prio = 0;  // 优先级高于 || 但低于 ==/!= 
