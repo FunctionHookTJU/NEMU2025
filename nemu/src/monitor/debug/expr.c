@@ -10,6 +10,8 @@
 #include <limits.h> 
 #include "common.h"
 #include "memory/memory.h"
+
+#define DEBUG_EVAL 1
 //#define DEBUG_EXPR 1
 //#define DEBUG_FIND 1
 //#define PAREN 1
@@ -356,9 +358,11 @@ long eval_register(int p,int q){
 long eval(char* p, char* q) {
     // 基础检查：确保指针有效且 p <= q
     if (p == NULL || q == NULL || p > q) {
-        if(p == NULL)printf("p==NULL");
-        else if (q==NULL)printf("q==NULL");
-        else if (p>q)printf("p>q,%s > %s",p,q);
+        #ifdef DEBUG_EVAL
+            if(p == NULL)printf("p==NULL");
+            else if (q==NULL)printf("q==NULL");
+            else if (p>q)printf("p>q,%s > %s",p,q);
+        #endif
         printf("invalid expression\n");
         return -1;
     }
