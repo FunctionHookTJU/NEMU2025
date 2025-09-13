@@ -1,5 +1,5 @@
 #include "nemu.h"
-
+#include "cpu/reg.h"
 /* We use the POSIX regex functions to process regular expressions.
  * Type 'man regex' for more information about POSIX regex functions.
  */
@@ -20,6 +20,8 @@ uint32_t expr(char *e, bool *success);
 long eval(char* p, char* q);
 extern long eval_token(int p, int q);
 long eval_register(int p,int q);
+
+bool is_unary_deref_op(char *op, char *p);
 enum {
 	NOTYPE = 256, 
 	EQ = 257,/* == */
@@ -176,9 +178,6 @@ uint32_t expr(char *e, bool *success) {
         }
     }
 
-    #ifdef DEBUG_EXPR
-        printf("nr_token = %d\n",nr_token);
-    #endif
     long result = eval_token(0, nr_token - 1);
     if (result == -1) {
         *success = false;
@@ -187,16 +186,10 @@ uint32_t expr(char *e, bool *success) {
     *success = true;
     return result;
 }
-
 /*expr->eval_token->eval*/
-
-
-
 
 bool check_parentheses(char* p, char* q);
 char* find_dominate_op(char *p, char *q, int *op_type); 
-
-
 
 char* find_dominate_op(char *p, char *q, int *op_type) {
     char *op = NULL;
@@ -231,12 +224,8 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             type = *c;
         }
         else if (*c == '*' || *c == '/') {
-            if (c == p || *(c-1) == '(' || *(c-1) == '+' || *(c-1) == '-' || 
-                 *(c-1) == '*' || *(c-1) == '/' || 
-                (c > p+1 && *(c-1) == '=' && (*(c-2) == '!' || *(c-2) == '=')) ||
-                (c > p+1 && *(c-1) == '|' && *(c-2) == '|') || 
-                (c > p+1 && *(c-1) == '&' && *(c-2) == '&') || 
-                *(c-1) == '!') {
+            if (c == p || *(c-1) == '(' || *(c-1) == '+' || *(c-1) == '-' || *(c-1) == '*' || *(c-1) == '/' 
+            || is_unary_deref_op(c, p)) {
                 // 指针解引用操作符优先级高于乘法
                  prio = 4; // 比乘除优先级更高
             } 
@@ -285,8 +274,6 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
     if(type ==0)return NULL;//没找到运算符就返回空指针
     return op;
 }
-// 1. 首先确保包含必要的头文件以访问cpu结构体
-#include "cpu/reg.h"
 
 // 2. 修改eval_token函数
 long eval_token(int p, int q) {
@@ -406,10 +393,10 @@ long eval(char* p, char* q) {
         }
         return eval(p + 1, q - 1);
     }
-    else {
+    else {/*没有括号而只有表达式时*/
         int op_type = 0;
         char* op = find_dominate_op(p, q, &op_type);
-        if (op == NULL) {
+        if (op == NULL) {/*表达式中没有运算符时:*/
             // 将整个字符串转换为数字
             char temp[256];
             int len = q - p + 1;
@@ -428,57 +415,51 @@ long eval(char* p, char* q) {
                 return atol(temp); // 改为atol以支持long类型
             }
         }
-        
         // 确保左右子表达式范围有效
-        if (*op == '*' && (op == p || *(op-1) == '(' || *(op-1) == '+' || 
-        *(op-1) == '-' || *(op-1) == '*' || *(op-1) == '/' || 
-        (op > p+1 && *(op-1) == '=' && (*(op-2) == '!' || *(op-2) == '=')) ||
-        (op > p+1 && *(op-1) == '|' && *(op-2) == '|') || 
-        (op > p+1 && *(op-1) == '&' && *(op-2) == '&') || 
-        *(op-1) == '!')) {
+        if (*op == '*' && is_unary_deref_op(op,p)) {
         // 处理一元操作符情况（指针解引用）
-        if (op + 1 > q) {
-        printf("Invalid right subexpression for unary operator\n");
-        return -1;
-        }
-        long right = eval(op + 1, q);
-        if (right == -1) return -1;
-        return hwaddr_read(right, 4);
-        }
-        else {
-        // 处理二元操作符情况
-        if (p > op - 1) {
-        printf("Invalid left subexpression\n");
-        return -1;
-        }
-        if (op + 1 > q) {
-        printf("Invalid right subexpression\n");
-        return -1;
-        }
-        
-        long left = eval(p, op - 1);
-        long right = eval(op + 1, q);
-        
-        if (left == -1 || right == -1) {
-            return -1;
-        }
-        
-        switch (op_type) {
-            case '+': return left + right;
-            case '-': return left - right;
-            case '*': return left * right;
-            case '/':
-            if (right == 0) {
-                printf("Division by zero\n");
+            if (op + 1 > q) {
+                printf("Invalid right subexpression for unary operator\n");
                 return -1;
             }
-                return left / right;
+            long right = eval(op + 1, q);
+            if (right == -1) return -1;
+                return hwaddr_read(right, 4);
+            }
+            else {
+                // 处理二元操作符情况
+                if (p > op - 1) {
+                printf("Invalid left subexpression\n");
+                return -1;
+            }
+            if (op + 1 > q) {
+                printf("Invalid right subexpression\n");
+            return -1;
+            }
+        
+            long left = eval(p, op - 1);
+            long right = eval(op + 1, q);
+        
+            if (left == -1 || right == -1) {
+                return -1;
+            }
+        
+            switch (op_type) {
+                case '+': return left + right;
+                case '-': return left - right;
+                case '*': return left * right;
+                case '/':
+                    if (right == 0) {
+                        printf("Division by zero\n");
+                        return -1;
+                    }
+                    return left / right;
                 case EQ:  return left == right;
                 case NEQ: return left != right;
                 case AND: return left && right;
                 default:
-                printf("Unknown operator\n");
-                return -1;
+                    printf("Unknown operator\n");
+                    return -1;
             }
         }
     }
@@ -522,3 +503,15 @@ bool check_parentheses(char* p, char* q) {
 }
 
 // 如果有expr函数，也需要修改其返回类型和内部调用
+bool is_unary_deref_op(char *op, char *p) {
+    return (op == p || 
+            *(op-1) == '(' || 
+            *(op-1) == '+' || 
+            *(op-1) == '-' || 
+            *(op-1) == '*' || 
+            *(op-1) == '/' || 
+            (op > p+1 && *(op-1) == '=' && (*(op-2) == '!' || *(op-2) == '=')) ||
+            (op > p+1 && *(op-1) == '|' && *(op-2) == '|') || 
+            (op > p+1 && *(op-1) == '&' && *(op-2) == '&') || 
+            *(op-1) == '!');
+}
