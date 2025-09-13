@@ -8,7 +8,8 @@
 #include <stdlib.h> 
 #include <stdio.h>  
 #include <limits.h> 
-
+#include "common.h"
+#include "memory/memory.h"
 //#define DEBUG_EXPR 1
 //#define DEBUG_FIND 1
 //#define PAREN 1
@@ -228,7 +229,18 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             type = *c;
         }
         else if (*c == '*' || *c == '/') {
-            prio = 3; // 乘除余优先级高
+            if (c == p || *(c-1) == '(' || *(c-1) == '+' || *(c-1) == '-' || 
+                 *(c-1) == '*' || *(c-1) == '/' || 
+                (c > p+1 && *(c-1) == '=' && (*(c-2) == '!' || *(c-2) == '=')) ||
+                (c > p+1 && *(c-1) == '|' && *(c-2) == '|') || 
+                (c > p+1 && *(c-1) == '&' && *(c-2) == '&') || 
+                *(c-1) == '!') {
+                // 指针解引用操作符优先级高于乘法
+                 prio = 4; // 比乘除优先级更高
+            } 
+            else{
+                prio = 3; 
+            }// 乘除优先级
             type = *c;
         }
         else if (c > p && *c == '=' && *(c-1) == '=') {
@@ -249,6 +261,7 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
             type = OR;
             c--;
         }
+        
         //if(type ==0 ){
         //    return NULL;
         //}
@@ -316,7 +329,7 @@ long eval_token(int p, int q) {
     return eval(expr_str, expr_str + pos - 1);
 }
 
-// 3. eval_register函数保持不变
+
 long eval_register(int p,int q){
     if(p==q && tokens[p].type == REGISTER){
         char *reg_name = tokens[p].str;
@@ -430,24 +443,27 @@ long eval(char* p, char* q) {
         }
         
         switch (op_type) {
-            case '+':
-                return left + right;
-            case '-':
-                return left - right;
-            case '*':
-                return left * right;
+            case '+': return left + right;
+            case '-': return left - right;
+            case '*': 
+                if (op == p || *(op-1) == '(' || *(op-1) == '+' || 
+                    *(op-1) == '-' || *(op-1) == '*' || *(op-1) == '/' || 
+                    (op > p+1 && *(op-1) == '=' && (*(op-2) == '!' || *(op-2) == '=')) ||
+                    (op > p+1 && *(op-1) == '|' && *(op-2) == '|') || 
+                    (op > p+1 && *(op-1) == '&' && *(op-2) == '&') || 
+                    *(op-1) == '!') {
+                    return hwaddr_read(right, 4);    
+                }
+                else return left * right;
             case '/':
                 if (right == 0) {
                     printf("Division by zero\n");
                     return -1;
                 }
                 return left / right;
-            case EQ: // 使用数值字面量代替EQ宏
-                return left == right;
-            case NEQ:
-                return left != right;
-            case AND:
-                return left && right;
+            case EQ:  return left == right;
+            case NEQ: return left != right;
+            case AND: return left && right;
             default:
                 printf("Unknown operator\n");
                 return -1;
