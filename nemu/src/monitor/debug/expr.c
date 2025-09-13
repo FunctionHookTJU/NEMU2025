@@ -453,9 +453,17 @@ long eval(char* p, char* q) {
                 printf("Invalid right subexpression for unary operator\n");
                 return -1;
             }
-            long right = eval(op + 1, q);
+            long right = eval(op + 1, q);//计算出后续表达式的值
             if (right == -1) return -1;
-            return hwaddr_read(right, 4);
+            return hwaddr_read(right, 4);//计算出地址，解引用，并读取4字节数据
+        }
+        else if (*op == '-' && is_unary_deref_op(op,p)){
+            if (op + 1 > q) {
+                printf("Invalid right subexpression for unary operator\n");
+                return -1;
+            }
+            long right = eval(op+1,q);
+            return -(right);
         }
         else {
             // 处理二元操作符情况
