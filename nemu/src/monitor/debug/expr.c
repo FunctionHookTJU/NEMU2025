@@ -480,7 +480,7 @@ long eval(char* p, char* q) {
             }
             
             long left = eval(p, op - 1);
-            long right = eval(op, q);
+            long right = eval(op+1, q);
             
             if (left == -1 || right == -1) {
                 return -1;
