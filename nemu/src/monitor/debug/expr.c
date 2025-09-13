@@ -437,7 +437,7 @@ long eval(char* p, char* q) {
         if (op_type == NOT) {
             // 处理一元操作符情况（!和负数）
             if (op + 1 > q) {
-                printf("Invalid right subexpression for unary operator\n");
+                printf("Invalid right subexpression for unary operator %s\n",c);
                 return -1;
             }
             long right = eval(op + 1, q);
@@ -448,7 +448,7 @@ long eval(char* p, char* q) {
         else if (*op == '*' && is_unary_deref_op(op, p)) {
             // 处理一元操作符情况（指针解引用）
             if (op + 1 > q) {
-                printf("Invalid right subexpression for unary operator\n");
+                printf("Invalid right subexpression for unary operator%s\n",c);
                 return -1;
             }
             long right = eval(op + 1, q);//计算出后续表达式的值
@@ -457,7 +457,7 @@ long eval(char* p, char* q) {
         }
         else if (*op == '-' && is_unary_deref_op(op,p)){
             if (op + 1 > q) {
-                printf("Invalid right subexpression for unary operator\n");
+                printf("Invalid right subexpression for unary operator%s\n",c);
                 return -1;
             }
             long right = eval(op+1,q);
