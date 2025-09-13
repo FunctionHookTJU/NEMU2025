@@ -307,46 +307,146 @@ char* find_dominate_op(char *p, char *q, int *op_type) {
 }
 
 long eval_token(int p, int q) {
-    // 检查是否是单个寄存器
-    if (p == q && tokens[p].type == REGISTER) {
-        // 直接返回寄存器的值
-        return eval_register(p, q);
+    if (p > q) {
+        printf("Invalid expression range\n");
+        return -1;
     }
-    
-    // 构建一个临时字符串来传递给现有的 eval 函数
-    char expr_str[512] = {0};
-    int pos = 0;
-    int i;
 
-    for (i = p; i <= q; i++) {
-        if (tokens[i].type != NOTYPE) {
-            // 如果是寄存器，将其替换为实际值
-            if (tokens[i].type == REGISTER) {
-                // 检查缓冲区溢出
-                if (pos + 20 >= sizeof(expr_str)) {
-                    printf("Expression too long\n");
-                    return -1;
-                }
-                sprintf(expr_str + pos, "%ld", eval_register(i, i)); // 改为%ld格式
-                pos += strlen(expr_str + pos);
-            }
-            else {
-                // 检查缓冲区溢出
-                if (pos + strlen(tokens[i].str) >= sizeof(expr_str)) {
-                    printf("Expression too long\n");
-                    return -1;
-                }
-                strcpy(expr_str + pos, tokens[i].str);
-                pos += strlen(tokens[i].str);
-            }
+    if (p == q) {
+        // 处理单个token的情况
+        switch (tokens[p].type) {
+            case NUM:
+                return atol(tokens[p].str);
+            case HEXNUM:
+                return strtol(tokens[p].str, NULL, 16);
+            case REGISTER:
+                return eval_register(p, q);
+            default:
+                printf("Unexpected token type at position %d\n", p);
+                return -1;
         }
     }
-    
-    // 调用现有的 eval 函数
-    if (pos == 0) {
-        return 0;
+
+    // 检查是否被括号包围
+    if (tokens[p].type == LEF && tokens[q].type == RIG) {
+        // 验证括号是否匹配
+        int count = 0;
+        bool valid = true;
+        int i=0;
+        for (i = p; i <= q; i++) {
+            if (tokens[i].type == LEF) count++;
+            if (tokens[i].type == RIG) count--;
+            if (count == 0 && i < q) {
+                valid = false;
+                break;
+            }
+            if (count < 0) {
+                valid = false;
+                break;
+            }
+        }
+        if (valid && count == 0) {
+            return eval_token(p + 1, q - 1);
+        }
     }
-    return eval(expr_str, expr_str + pos - 1);
+
+    // 寻找主运算符
+    int op_pos = -1;
+    int min_priority = 10;
+    int in_paren = 0;
+    int i = 0;
+    for (i = p; i <= q; i++) {
+        if (tokens[i].type == LEF) {
+            in_paren++;
+            continue;
+        }
+        if (tokens[i].type == RIG) {
+            in_paren--;
+            continue;
+        }
+        if (in_paren > 0) continue;
+
+        int current_priority;
+        switch (tokens[i].type) {
+            case OR:
+                current_priority = 1;
+                break;
+            case AND:
+                current_priority = 2;
+                break;
+            case EQ:
+            case NEQ:
+                current_priority = 3;
+                break;
+            case ADD:
+            case SUB:
+                current_priority = 4;
+                break;
+            case MUL:
+            case DIV:
+                current_priority = 5;
+                break;
+            case NOT:
+            case NEG:
+            case POINTER:
+                current_priority = 6;
+                break;
+            default:
+                continue;
+        }
+
+        // 优先选择优先级低的运算符，如果优先级相同，选择最右边的
+        if (current_priority <= min_priority) {
+            min_priority = current_priority;
+            op_pos = i;
+        }
+    }
+
+    if (op_pos == -1) {
+        printf("No operator found\n");
+        return -1;
+    }
+
+    // 处理一元运算符
+    if (tokens[op_pos].type == NOT || tokens[op_pos].type == NEG || tokens[op_pos].type == POINTER) {
+        long val = eval_token(op_pos + 1, q);
+        if (val == -1) return -1;
+
+        switch (tokens[op_pos].type) {
+            case NOT:
+                return !val;
+            case NEG:
+                return -val;
+            case POINTER:
+                return hwaddr_read(val, 4);
+        }
+    }
+
+    // 处理二元运算符
+    long val1 = eval_token(p, op_pos - 1);
+    if (val1 == -1) return -1;
+
+    long val2 = eval_token(op_pos + 1, q);
+    if (val2 == -1) return -1;
+
+    switch (tokens[op_pos].type) {
+        case ADD: return val1 + val2;
+        case SUB: return val1 - val2;
+        case MUL: return val1 * val2;
+        case DIV:
+            if (val2 == 0) {
+                printf("Division by zero\n");
+                return -1;
+            }
+            return val1 / val2;
+        case EQ: return val1 == val2;
+        case NEQ: return val1 != val2;
+        case AND: return val1 && val2;
+        case OR: return val1 || val2;
+        default:
+            printf("Unknown operator at position %d\n", op_pos);
+            return -1;
+    }
 }
 
 
