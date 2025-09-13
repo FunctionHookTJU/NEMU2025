@@ -109,7 +109,6 @@ static bool make_token(char *e) {
     int position = 0;
     int i;
     regmatch_t pmatch;
-
     nr_token = 0;
 
     while(e[position] != '\0') {
@@ -124,7 +123,7 @@ static bool make_token(char *e) {
                 if (substr_len == 0 && rules[i].token_type != NOTYPE) {
                     continue;  // 继续尝试下一个规则，而不是break
                 }
-                
+     
                 char *reg_p = e + position + 1;
                 Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s", i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
