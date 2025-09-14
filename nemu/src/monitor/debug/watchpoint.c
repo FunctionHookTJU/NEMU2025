@@ -96,7 +96,7 @@ bool check_wp(){
     return key;
 }
 
-void del_wp(int num){
+void delete_wp(int num){
     WP *p = head;
 	while(p -> next && p -> NO != num){
 		p = p -> next;

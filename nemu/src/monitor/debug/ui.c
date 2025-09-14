@@ -45,7 +45,8 @@ static int cmd_si(char *args) {
 	cpu_exec(n);
     return 0;
 }
-
+static int cmd_d(char *args);
+static int cmd_w(char *args);
 static int cmd_help(char *args);
 
 static int cmd_info(char *args);
@@ -69,6 +70,8 @@ static struct {
 	{ "x","Display memory",cmd_x},
 	{ "Usami","彩蛋",cmd_Usami},
 	{ "p","Evaluate the expression.",cmd_p},
+	{ "w","Create a watch point at an address",cmd_w},
+	{ "d","Delete a watch point",cmd_d},
 	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
@@ -145,17 +148,14 @@ static void print_reg(){
 	printf("eip (0x%08x)\n",cpu.eip);
 	return;
 }
-static void print_wp(){
-	printf("This is an unfinished function: info_wp\n");
-	return;
-}
+
 static int cmd_info(char *args){
 	char *arg = strtok(args," ");
 	if (arg==NULL||strcmp(arg,"r")==0){/*密码的 引号没对齐都不给我报错*/
 		print_reg();
 	}
 	else if (strcmp(arg , "w")==0){
-		print_wp();
+		info_wp();
 	}
 	else{
 		printf("Unknown info parameter: %s\n",arg);
@@ -226,4 +226,34 @@ static int cmd_p(char *args){
 		printf("failed to evaluate expression\n");
 	}
 	return 0;
+}
+
+static int cmd_w(char* args){
+    if (args == NULL) {
+        printf("Argument lost, you may mean\n\tw [expression]\n");
+        return 0;
+	}
+    WP *wp;
+    bool suc;
+    wp = new_wp();
+    wp -> val = expr (args,&suc);
+    if (!suc) { 
+		Assert (1,"Wrong expression\n"); delete_wp(wp -> NO); return 0; 
+	}
+    printf ("Watchpoint %d: %s\n",wp -> NO, args);
+    strcpy (wp -> args, args);
+    printf ("Value : %d\n",wp -> val);
+    return 0;
+}
+
+static int cmd_d(char* args){
+	if (args == NULL) {
+        printf("Argument lost, you may mean\n\td [watchpointNum]\n");
+        return 0;
+	}
+    int num;
+    sscanf(args, "%d", &num);
+    delete_wp(num);
+    
+    return 0;
 }

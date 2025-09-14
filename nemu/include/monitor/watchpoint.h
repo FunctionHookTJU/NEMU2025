@@ -13,7 +13,7 @@ typedef struct watchpoint {
 
 } WP;
 WP * new_wp();
-void del_wp();
+void delete_wp();
 void free_wp();
 void info_wp();
 bool check_wp();
