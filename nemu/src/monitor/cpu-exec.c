@@ -8,7 +8,7 @@
  * This is useful when you use the `si' command.
  * You can modify this value as you want.
  */
-#define MAX_INSTR_TO_PRINT 100
+#define MAX_INSTR_TO_PRINT 114514
 
 int nemu_state = STOP;
 
@@ -31,7 +31,7 @@ void print_bin_instr(swaddr_t eip, int len) {
 
 /* This function will be called when an `int3' instruction is being executed. */
 void do_int3() {
-	printf("\nHit breakpoint at eip = 0x%08x\n", cpu.eip);
+	printf("\nHit watchpoint at eip = 0x%08x\n", cpu.eip);
 	nemu_state = STOP;
 }
 
