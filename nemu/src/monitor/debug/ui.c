@@ -192,31 +192,20 @@ static int cmd_x(char *args){
         // 尝试作为十进制数解析
         addr = atoi(arg);
     }
+    
     // 按照要求的格式输出内存内容
     int i;
-    for (i = 0; i < n; i ++/*i+=4*/) {
-        /*if (i + 3 < n) {
-            // 显示完整的4个地址
-            printf("0x%08x: 0x%08x 0x%08x 0x%08x 0x%08x\n", 
-                   addr + i, 
-                   swaddr_read(addr + i, 4), 
-                   swaddr_read(addr + i + 4, 4), 
-                   swaddr_read(addr + i + 8, 4), 
-                   swaddr_read(addr + i + 12, 4));
-        } else {
-            // 处理剩余不足4个的地址
-            printf("0x%08x:", addr + i);
-            int j;
-            for (j = 0; j < 4 && i + j < n; j++) {
-                printf(" 0x%08x", swaddr_read(addr + i + j * 4, 4));
-            }
-            printf("\n");
-        }*/
-		printf("0x%08x ",swaddr_read(addr+i,4));
+    for (i = 0; i < n; i++) {
+        if (i % 4 == 0) {
+            if (i != 0) printf("\n");
+            printf("0x%08x", addr + i * 4);
+        }
+        printf(" 0x%08x", swaddr_read(addr + i * 4, 4));
     }
     printf("\n");
     return 0;
 }
+
 
 static int cmd_p(char *args){
 	bool success;
