@@ -1,6 +1,7 @@
 #include "monitor/monitor.h"
 #include "cpu/helper.h"
 #include <setjmp.h>
+#include "monitor/watchpoint.h" // 添加这行以包含check_wp函数的声明
 
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
@@ -73,6 +74,11 @@ void cpu_exec(volatile uint32_t n) /*参数n表示要执行的指令数量*/{
 #endif
 
 		/* TODO: check watchpoints here. */
+// 添加监视点检查代码
+if (!check_wp()) {
+    nemu_state = STOP;
+    return;
+}
 
 
 #ifdef HAS_DEVICE
