@@ -176,16 +176,13 @@ static int cmd_x(char *args){
     sscanf(args, "%d%x", &num, &star_adress);
     int i;
     for(i = 0; i < num; i++){
-        //if(!(i % 4))
-            //printf("0x%08x : ", star_adress);
+
         printf("0x%08x ", swaddr_read(star_adress, 4));
         star_adress+=4;
     }
+	printf("\n");
     return 0;
 }
-    // 移除简化版实现
-    // printf("0x%08x ",swaddr_read(addr+i,4));
-    // printf("\n");
 
 
 
