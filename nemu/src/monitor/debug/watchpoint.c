@@ -85,9 +85,9 @@ bool check_wp(){
         if(wp -> val != val){
             key = false;
             printf ("Hint breakpoint %d at address 0x%08x\n", wp -> NO, cpu.eip);
-            printf ("Watchpoint %d: %s\n",wp -> NO,wp -> args);
-            printf ("Old value = %d\n",wp -> val);
-            printf ("New value = %d\n",val);
+            //printf ("Watchpoint %d: %s\n",wp -> NO,wp -> args);
+            //printf ("Old value = %d\n",wp -> val);
+            //printf ("New value = %d\n",val);
             wp -> val = val;
         }
         wp = wp ->next;
