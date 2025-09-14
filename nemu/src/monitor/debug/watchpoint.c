@@ -12,18 +12,25 @@ void init_wp_pool() {
 		wp_pool[i].NO = i;
 		wp_pool[i].next = &wp_pool[i + 1];
 	}
-	wp_pool[NR_WP - 1].next = NULL;
+	wp_pool[NR_WP - 1].next = NULL;/*最后一个节点的指针为空指针*/
 
 	head = NULL;
-	free_ = wp_pool;
+	free_ = wp_pool;/*创建空链表*/
 }
 
 /* TODO: Implement the functionality of watchpoint */
-WP * new_wp();
-void del_wp();
-void free_wp();
-void info_wp();
-bool check_wp();
 
-
+WP* new_wp(){
+    WP *n, *p;
+    n = free_;
+    p = head;
+    free_ = free_ -> next;
+    n -> next = NULL;
+    if(p == NULL) { head = n; p = head;}
+    else{
+        while (p -> next) p = p ->next;
+        p -> next = n;
+    }
+    return n;
+}
 
