@@ -194,7 +194,7 @@ static int cmd_x(char *args){
     }
     // 按照要求的格式输出内存内容
     int i;
-    for (i = 0; i < n; i += 4) {
+    for (i = 0; i < n; i ++/*i+=4*/) {
         /*if (i + 3 < n) {
             // 显示完整的4个地址
             printf("0x%08x: 0x%08x 0x%08x 0x%08x 0x%08x\n", 
