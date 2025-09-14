@@ -19,5 +19,11 @@ void init_wp_pool() {
 }
 
 /* TODO: Implement the functionality of watchpoint */
+WP * new_wp();
+void del_wp();
+void free_wp();
+void info_wp();
+bool check_wp();
+
 
 

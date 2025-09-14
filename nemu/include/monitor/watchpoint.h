@@ -8,8 +8,15 @@ typedef struct watchpoint {
 	struct watchpoint *next;/*下一个节点*/
 
 	/* TODO: Add more members if necessary */
-
+	char args[32];
+	int val;
 
 } WP;
+WP * new_wp();
+void del_wp();
+void free_wp();
+void info_wp();
+bool check_wp();
+
 
 #endif
