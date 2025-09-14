@@ -195,7 +195,7 @@ static int cmd_x(char *args){
     // 按照要求的格式输出内存内容
     int i;
     for (i = 0; i < n; i += 4) {
-        if (i + 3 < n) {
+        /*if (i + 3 < n) {
             // 显示完整的4个地址
             printf("0x%08x: 0x%08x 0x%08x 0x%08x 0x%08x\n", 
                    addr + i, 
@@ -211,9 +211,10 @@ static int cmd_x(char *args){
                 printf(" 0x%08x", swaddr_read(addr + i + j * 4, 4));
             }
             printf("\n");
-        }
+        }*/
+		printf("0x%08x ",swaddr_read(addr+i,4));
     }
-    
+    printf("\n");
     return 0;
 }
 
