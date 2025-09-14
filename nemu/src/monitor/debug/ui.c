@@ -195,14 +195,28 @@ static int cmd_x(char *args){
     
     // 按照要求的格式输出内存内容
     int i;
-    for (i = 0; i < n; i++) {
-        if (i % 4 == 0) {
-            if (i != 0) printf("\n");
-            printf("0x%08x", addr + i * 4);
+    // 修改1: 取消注释完整的格式化输出代码
+    for (i = 0; i < n; i += 4) { // 修改2: 将i++改为i+=4，每次跳过4个字节
+        if (i + 3 < n) {
+            // 显示完整的4个地址
+            printf("0x%08x 0x%08x 0x%08x 0x%08x\n",  
+                   swaddr_read(addr + i, 4), 
+                   swaddr_read(addr + i + 4, 4), 
+                   swaddr_read(addr + i + 8, 4), 
+                   swaddr_read(addr + i + 12, 4));
+        } else {
+            // 处理剩余不足4个的地址
+            //printf("0x%08x:", addr + i);
+            int j;
+            for (j = 0; j < 4 && i + j < n; j++) {
+                printf(" 0x%08x", swaddr_read(addr + i + j * 4, 4));
+            }
+            printf("\n");
         }
-        printf(" 0x%08x", swaddr_read(addr + i * 4, 4));
     }
-    printf("\n");
+    // 移除简化版实现
+    // printf("0x%08x ",swaddr_read(addr+i,4));
+    // printf("\n");
     return 0;
 }
 
