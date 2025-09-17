@@ -2,8 +2,8 @@
 
 #define instr call
 
-make_helper(concat(call_i_, SUFFIX)) {
-	int len = concat(decode_i_, SUFFIX)(eip + 1); //calculate the length of instr (include opcode)
+make_helper(concat(call_i_, SUFFIX)) {/*CALL的立即数寻址*/
+	int len = concat(decode_i_, SUFFIX)(eip + 1); //计算指令长度（包括操作码）
 	reg_l(R_ESP) -= DATA_BYTE; //esp - 4 (push)
 	MEM_W(reg_l(R_ESP), cpu.eip + len + 1); //write current eip next address to esp (mov)
 	cpu.eip += (DATA_TYPE_S)op_src->val; //length from eip to function
@@ -11,7 +11,7 @@ make_helper(concat(call_i_, SUFFIX)) {
 	return len + 1; // return opcode + behind
 }
 
-make_helper(concat(call_rm_, SUFFIX)) {
+make_helper(concat(call_rm_, SUFFIX)) {/*CALL的R/M寻址*/
 	int len = concat(decode_rm_, SUFFIX)(eip + 1);
 	reg_l(R_ESP) -= DATA_BYTE;
 	MEM_W(reg_l(R_ESP), cpu.eip + len + 1);
