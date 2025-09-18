@@ -86,7 +86,9 @@ void restart() {
 
 	/* Set the initial instruction pointer. */
 	cpu.eip = ENTRY_START;//ENTRY_START 为 0x10000
-
+	/* Set EFLAGS. */
+    cpu.eflags.val = 0x00000002;
+	
 	/* Initialize DRAM. */
 	init_ddr3();
 }
