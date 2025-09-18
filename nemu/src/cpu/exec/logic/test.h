@@ -1,6 +1,6 @@
 #ifndef __TEST_H__
 #define __TEST_H__
-#include "cpu/exec/helper.h"
+
 
 make_helper(test_i2a_b);
 make_helper(test_i2rm_b);
