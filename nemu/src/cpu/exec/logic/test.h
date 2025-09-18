@@ -1,16 +1,22 @@
-#ifndef __TEST_H__
-#define __TEST_H__
-
+#ifndef __CPU_EXEC_LOGIC_TEST_H__
+#define __CPU_EXEC_LOGIC_TEST_H__
 #include "cpu/exec/helper.h"
 
-// TEST指令函数声明 - 字节操作 (8位)
 make_helper(test_i2a_b);
 make_helper(test_i2rm_b);
 make_helper(test_r2rm_b);
 
-// TEST指令函数声明 - 操作数大小重载版本
-make_helper(test_i2a_v);
-make_helper(test_i2rm_v);
-make_helper(test_r2rm_v);
+make_helper(test_i2a_w);
+make_helper(test_i2rm_w);
+make_helper(test_r2rm_w);
 
-#endif // __TEST_H__
+make_helper(test_i2a_l);
+make_helper(test_i2rm_l);
+make_helper(test_r2rm_l);
+
+/* for instruction encoding overloading */
+make_helper_v(test_i2a);
+make_helper_v(test_i2rm);
+make_helper_v(test_r2rm);
+
+#endif
