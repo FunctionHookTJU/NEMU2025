@@ -36,3 +36,4 @@
 
 #include "special/special.h"
 
+#include "logic/test.h"
