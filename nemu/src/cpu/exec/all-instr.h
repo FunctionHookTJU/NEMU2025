@@ -36,4 +36,6 @@
 
 #include "special/special.h"
 
+/*在此处添加我们自己写的指令*/
 #include "logic/test.h"
+#include "control/call.h"
