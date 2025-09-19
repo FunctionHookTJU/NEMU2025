@@ -18,7 +18,7 @@ typedef struct {
 	char str[OP_STR_SIZE];
 } Operand;
 
-typedef struct {
+typedef struct {/*操作码结构体*/
 	uint32_t opcode;
 	bool is_operand_size_16;
 	Operand src, dest, src2;
