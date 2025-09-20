@@ -20,6 +20,7 @@
 #include "control/jmp.h"
 #include "control/call.h"/**/
 #include "control/je.h"  // 添加这一行
+#include "control/return.h"
 
 #include "logic/and.h"
 #include "logic/or.h"
