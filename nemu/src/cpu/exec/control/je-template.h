@@ -2,9 +2,11 @@
 
 #define instr je
 
-static void do_execute(){
-	print_asm("je %x",cpu.eip + 1 + DATA_BYTE + op_src->val);
-	if(cpu.eflags.ZF == 1) cpu.eip += op_src->val;
+static void do_execute() {
+	if (cpu.eflags.ZF) {
+		cpu.eip += op_src->val;
+	}
+	print_asm(str(instr) " %x", cpu.eip + 1 + DATA_BYTE);
 }
 
 make_instr_helper(si)
