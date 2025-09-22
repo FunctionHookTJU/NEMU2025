@@ -124,9 +124,9 @@ helper_fun opcode_table [256] = {
 /* 0x68 */	push_i_v, imul_i_rm2r_v, push_i_b, imul_si_rm2r_v,/*push*/
 /* 0x6c */	inv, inv, inv, inv,
 /* 0x70 */	inv, inv, inv, inv,
-/* 0x74 */	je_si_b, inv, jbe_si_b, inv,/* */
+/* 0x74 */	je_si_b, jne_si_b, jbe_si_b, inv,
 /* 0x78 */	inv, inv, inv, inv,
-/* 0x7c */	jl_si_b, inv, inv, inv,
+/* 0x7c */	jl_si_b, inv, jle_si_b, jg_si_b,
 /* 0x80 */	group1_b, group1_v, inv, group1_sx_v, 
 /* 0x84 */	test_r2rm_b, test_r2rm_v, inv, inv,/*test_r2rm_b, test_r2rm_v*/
 /* 0x88 */	mov_r2rm_b, mov_r2rm_v, mov_rm2r_b, mov_rm2r_v,
@@ -195,9 +195,9 @@ helper_fun _2byte_opcode_table [256] = {
 /* 0x78 */	inv, inv, inv, inv, 
 /* 0x7c */	inv, inv, inv, inv, 
 /* 0x80 */	inv, inv, inv, inv,
-/* 0x84 */	je_si_v, inv, jbe_si_v, inv,
+/* 0x84 */	je_si_v, jne_si_v, jbe_si_v, inv,
 /* 0x88 */	inv, inv, inv, inv, 
-/* 0x8c */	jl_si_v, inv, inv, inv, 
+/* 0x8c */	jl_si_v, inv, jle_si_v, jg_si_v,
 /* 0x90 */	inv, inv, inv, inv,
 /* 0x94 */	inv, setne_rm_b, inv, inv,
 /* 0x98 */	inv, inv, inv, inv, 
