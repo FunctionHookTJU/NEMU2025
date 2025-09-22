@@ -8,6 +8,7 @@ static void do_execute(){
         cpu.eip += op_src->val;
 }
 
+// 修改这一行，从rm改为si
 make_instr_helper(si)
 
 #include "cpu/exec/template-end.h"
