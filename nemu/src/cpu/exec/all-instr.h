@@ -24,6 +24,7 @@
 #include "control/call.h"/**/
 #include "control/jcc.h"  // 添加这一行
 #include "control/return.h"
+#include "control/int.h"
 
 #include "logic/and.h"
 #include "logic/or.h"
