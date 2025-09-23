@@ -7,3 +7,4 @@
 #include "jcc/jge.h"
 #include "jcc/js.h"
 #include "jcc/jns.h"
+#include "jcc/ja.h"
