@@ -12,5 +12,5 @@
 #include "lods-template.h"
 #undef DATA_BYTE
 
-// 替换原来的 make_helper(lods) 为以下内容
+
 make_helper_v(lods);
