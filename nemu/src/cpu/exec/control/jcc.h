@@ -5,3 +5,4 @@
 #include "jcc/jle.h"
 #include "jcc/jg.h"
 #include "jcc/js.h"
+#include "jcc/jns.h"
