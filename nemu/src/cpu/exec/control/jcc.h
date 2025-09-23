@@ -4,5 +4,6 @@
 #include "jcc/jne.h"
 #include "jcc/jle.h"
 #include "jcc/jg.h"
+#include "jcc/jge.h"
 #include "jcc/js.h"
 #include "jcc/jns.h"
