@@ -4,3 +4,4 @@
 #include "jcc/jne.h"
 #include "jcc/jle.h"
 #include "jcc/jg.h"
+#include "jcc/js.h"
