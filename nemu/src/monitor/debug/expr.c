@@ -201,6 +201,7 @@ static bool make_token(char *e) {
     }
     
     if (DEBUG_EXPR) {
+        int i;
         printf("Tokenization completed: %d tokens found\n", nr_token);
         for (i = 0; i < nr_token; i++) {
             printf("Token %d: type=%d, str='%s'\n", i, tokens[i].type, tokens[i].str);
@@ -215,50 +216,58 @@ int find_main_operator(int p, int q) {
     int op_pos = -1;
     int min_priority = INT_MAX;
     int in_paren = 0;
+    int i;
     
     // 从左到右扫描，找出最低优先级的运算符
-    for (int i = p; i <= q; i++) {
+    for (i = p; i <= q; i++) {
         if (tokens[i].type == LEF) {
             in_paren++;
             continue;
         }
         if (tokens[i].type == RIG) {
             in_paren--;
-            if (in_paren < 0) {
-                printf("Error: Mismatched parentheses\n");
-                return -1;
-            }
             continue;
         }
         if (in_paren > 0) continue;
         
         int token_type = tokens[i].type;
         
-        // 检查是否为有效运算符
-        if (token_type == ADD || token_type == SUB || token_type == MUL || 
-            token_type == DIV || token_type == MOD || token_type == EQ || 
-            token_type == NEQ || token_type == AND || token_type == OR ||
-            token_type == NOT || token_type == NEG || token_type == POINTER) {
+        // 检查是否为运算符
+        if (token_type == ADD || token_type == SUB || 
+            token_type == MUL || token_type == DIV || 
+            token_type == MOD || token_type == EQ || 
+            token_type == NEQ || token_type == AND || 
+            token_type == OR || token_type == NOT || 
+            token_type == NEG || token_type == POINTER) {
             
-            // 获取运算符优先级
+            // 跳过单目运算符的特殊处理
+            if ((token_type == NOT || token_type == NEG || token_type == POINTER) && 
+                (i == 0 || is_operator_context_unary(tokens[i-1].type, -1))) {
+                // 这是一元运算符
+                continue;  // 不考虑一元运算符作为切分点
+            }
+            
+            // 获取优先级
             int prio;
-            if (token_type >= 0 && token_type < sizeof(operator_priority)/sizeof(operator_priority[0])) {
-                prio = operator_priority[token_type];
-            } else {
-                prio = 0; // 默认低优先级
+            switch (token_type) {
+                case OR:  prio = 1; break;
+                case AND: prio = 2; break;
+                case EQ:  
+                case NEQ: prio = 3; break;
+                case ADD: 
+                case SUB: prio = 4; break;
+                case MUL: 
+                case DIV:
+                case MOD: prio = 5; break;
+                default:  prio = 6; break;  // 一元运算符优先级最高
             }
             
             // 优先选择优先级低的运算符
-            if (prio <= min_priority) {
+            if (prio < min_priority) {
                 min_priority = prio;
                 op_pos = i;
             }
         }
-    }
-    
-    if (in_paren != 0) {
-        printf("Error: Mismatched parentheses\n");
-        return -1;
     }
     
     return op_pos;
@@ -289,14 +298,21 @@ long eval_register(int p, int q) {
 }
 
 /* 递归求解表达式的值 */
+/* 递归求解表达式的值 */
 long eval_token(int p, int q) {
+    int i;
+    
     if (DEBUG_EXPR) {
-        printf("Evaluating expression from %d to %d\n", p, q);
+        printf("Evaluating expression from %d to %d: ", p, q);
+        for (i = p; i <= q && i < nr_token; i++) {
+            printf("%s ", tokens[i].str);
+        }
+        printf("\n");
     }
     
     // 基本检查
     if (p > q) {
-        printf("Invalid expression range\n");
+        printf("Invalid expression range (p=%d, q=%d)\n", p, q);
         return -1;
     }
 
@@ -315,25 +331,34 @@ long eval_token(int p, int q) {
         }
     }
 
+    // 处理一元运算符
+    if (tokens[p].type == NOT || tokens[p].type == NEG || tokens[p].type == POINTER) {
+        long val = eval_token(p + 1, q);
+        if (val == -1) return -1;
+        
+        switch (tokens[p].type) {
+            case NOT: return !val;
+            case NEG: return -val;
+            case POINTER: return hwaddr_read(val, 4);
+            default: return -1; // 不应该到达这里
+        }
+    }
+
     // 检查是否为被括号完全包围的表达式
     if (tokens[p].type == LEF && tokens[q].type == RIG) {
         // 验证括号是否匹配
-        int count = 0;
-        bool valid = true;
-        for (int i = p; i <= q; i++) {
+        int count = 1;  // 从1开始，因为已知p位置是左括号
+        for (i = p + 1; i < q; i++) {
             if (tokens[i].type == LEF) count++;
             if (tokens[i].type == RIG) count--;
-            if (count == 0 && i < q) {
-                valid = false;
-                break;
-            }
-            if (count < 0) {
-                valid = false;
+            if (count == 0) {
+                // 找到了匹配p位置左括号的右括号，但不是最外层括号
                 break;
             }
         }
         
-        if (valid && count == 0) {
+        // 如果count为1，说明q位置的右括号正好匹配p位置的左括号
+        if (count == 1) {
             return eval_token(p + 1, q - 1);
         }
     }
@@ -341,14 +366,44 @@ long eval_token(int p, int q) {
     // 查找主运算符
     int op_pos = find_main_operator(p, q);
     if (op_pos == -1) {
-        printf("No valid operator在表达式中\n");
+        printf("No valid operator found in expression from %d to %d\n", p, q);
         return -1;
     }
-
-    // 递归计算
-    long left_val = eval_token(p, op_pos - 1);
-    long right_val = eval_token(op_pos + 1, q);
     
+    if (DEBUG_EXPR) {
+        printf("Main operator at position %d: %s (type %d)\n", 
+               op_pos, tokens[op_pos].str, tokens[op_pos].type);
+    }
+
+    // 递归计算子表达式
+    long left_val = 0, right_val = 0;  // 初始化为0以避免未初始化警告
+    
+    // 一元运算符特殊处理
+    if (tokens[op_pos].type == NOT || tokens[op_pos].type == NEG || tokens[op_pos].type == POINTER) {
+        if (op_pos != p) {
+            // 如果一元运算符不在表达式开头，那么它应该作为二元表达式的一部分被处理
+            left_val = eval_token(p, op_pos - 1);
+            if (left_val == -1) return -1;
+        }
+        right_val = eval_token(op_pos + 1, q);
+        if (right_val == -1) return -1;
+        
+        switch (tokens[op_pos].type) {
+            case NOT: return !right_val;
+            case NEG: return -right_val;
+            case POINTER: return hwaddr_read(right_val, 4);
+            default: return -1;  // 添加默认返回，确保函数不会继续执行
+        }
+    } else {
+        // 二元运算符
+        left_val = eval_token(p, op_pos - 1);
+        if (left_val == -1) return -1;
+        
+        right_val = eval_token(op_pos + 1, q);
+        if (right_val == -1) return -1;
+    }
+    
+    // 根据运算符类型计算结果
     switch (tokens[op_pos].type) {
         case ADD:
             return left_val + right_val;
@@ -376,18 +431,12 @@ long eval_token(int p, int q) {
             return left_val && right_val;
         case OR:
             return left_val || right_val;
-        case NOT:
-            return !right_val;
-        case NEG:
-            return -right_val;
-                case POINTER:
-            // 处理指针解引用（读取内存地址）
-            return hwaddr_read(right_val, 4);
         default:
             printf("Unknown operator type: %d\n", tokens[op_pos].type);
             return -1;
     }
 }
+
 
 /* 表达式求值的入口函数 */
 uint32_t expr(char *e, bool *success) {
@@ -436,8 +485,9 @@ bool is_unary_operator(int token_type) {
 
 /* 为单步调试和测试提供的辅助函数 */
 void print_tokens() {
+    int i;
     printf("Total tokens: %d\n", nr_token);
-    for (int i = 0; i < nr_token; i++) {
+    for (i = 0; i < nr_token; i++) {
         printf("Token[%d]: type=%d, str='%s'\n", i, tokens[i].type, tokens[i].str);
     }
 }
@@ -464,10 +514,12 @@ bool test_expr(char *expr_str, uint32_t expected_value) {
 
 /* 打印表达式的抽象语法树（用于调试）*/
 void print_expr_tree(int p, int q, int indent) {
+    int i;
+    
     if (p > q) return;
     
     // 打印缩进
-    for (int i = 0; i < indent; i++) {
+    for (i = 0; i < indent; i++) {
         printf("  ");
     }
     
@@ -482,7 +534,7 @@ void print_expr_tree(int p, int q, int indent) {
         // 检查是否真的完全被括号包围
         int count = 0;
         bool valid = true;
-        for (int i = p; i <= q; i++) {
+        for (i = p; i <= q; i++) {
             if (tokens[i].type == LEF) count++;
             if (tokens[i].type == RIG) count--;
             if (count == 0 && i < q) {
@@ -513,14 +565,14 @@ void print_expr_tree(int p, int q, int indent) {
         print_expr_tree(op_pos + 1, q, indent + 1);
     } else {
         // 打印左子表达式
-        for (int i = 0; i < indent + 1; i++) {
+        for (i = 0; i < indent + 1; i++) {
             printf("  ");
         }
         printf("Left: ");
         print_expr_tree(p, op_pos - 1, indent + 2);
         
         // 打印右子表达式
-        for (int i = 0; i < indent + 1; i++) {
+        for (i = 0; i < indent + 1; i++) {
             printf("  ");
         }
         printf("Right: ");
