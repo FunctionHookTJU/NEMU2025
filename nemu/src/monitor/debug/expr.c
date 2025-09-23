@@ -12,10 +12,10 @@
 #include "memory/memory.h"
 
 #define DEBUG_EVAL 1
-//#define DEBUG_EXPR 1
-//#define DEBUG_FIND 1
-//#define PAREN 1
-// 将函数声明从uint32_t改为long以匹配实现
+
+
+
+
 uint32_t expr(char *e, bool *success);
 long eval(char* p, char* q);
 extern long eval_token(int p, int q);
