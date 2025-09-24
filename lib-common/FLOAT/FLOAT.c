@@ -1,8 +1,10 @@
 #include "FLOAT.h"
 
+
+
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
-	nemu_assert(0);
-	return 0;
+	int64_t scale =((int64_t)a*(int64_t)b)>>16;
+	return scale;
 }
 
 FLOAT F_div_F(FLOAT a, FLOAT b) {
@@ -24,8 +26,8 @@ FLOAT F_div_F(FLOAT a, FLOAT b) {
 	 * out another way to perform the division.
 	 */
 
-	nemu_assert(0);
-	return 0;
+	FLOAT div = ((int64_t)a<<16)/b;
+	return div;
 }
 
 FLOAT f2F(float a) {
@@ -39,13 +41,39 @@ FLOAT f2F(float a) {
 	 * performing arithmetic operations on it directly?
 	 */
 
-	nemu_assert(0);
-	return 0;
+	union {
+        float f;
+        int i;
+    } u;
+    u.f = a;
+    int f = u.i;
+    
+    int sign = f >> 31;
+    int exp = (f >> 23) & 0xff;  
+    FLOAT frac = f & 0x7fffff;  
+   
+    if (exp == 0xff) {
+        if (frac != 0) return 0;  
+        return sign ? 0x80000000 : 0x7fffffff;
+    }
+    
+    if (exp != 0) 
+        frac = frac + (1 << 23);
+    else 
+        exp = 1; 
+    exp -= 150; 
+    
+
+    if (exp + 16 > 0) 
+        frac <<= exp + 16;
+    else if (exp + 16 < 0)
+        frac >>= -(exp + 16);
+    
+    return sign ? -frac : frac;
 }
 
 FLOAT Fabs(FLOAT a) {
-	nemu_assert(0);
-	return 0;
+	return a < 0 ? -a : a;
 }
 
 /* Functions below are already implemented */
