@@ -1,9 +1,20 @@
 #include "FLOAT.h"
+#include <stdint.h>
 
+typedef union{
+	struct{
+		uint32_t m : 23;
+		uint32_t e : 8;
+		uint32_t s : 1;
+	};
 
+	uint32_t val;
+}Float;
+
+#define _sign(x) ((x) & 0x80000000)
 
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
-	int64_t scale =((int64_t)a*(int64_t)b)>>16;
+	int64_t scale = ((int64_t)a * (int64_t)b) >> 16;
 	return scale;
 }
 
@@ -26,8 +37,11 @@ FLOAT F_div_F(FLOAT a, FLOAT b) {
 	 * out another way to perform the division.
 	 */
 
-	FLOAT div = ((int64_t)a<<16)/b;
-	return div;
+	FLOAT q, r;
+	__asm__ __volatile__("idiv %2" 
+							: "=a"(q), "=d"(r) 
+							: "r"(b), "a"(a << 16), "d"(a >> 16));
+	return q;
 }
 
 FLOAT f2F(float a) {
@@ -41,39 +55,18 @@ FLOAT f2F(float a) {
 	 * performing arithmetic operations on it directly?
 	 */
 
-	union {
-        float f;
-        int i;
-    } u;
-    u.f = a;
-    int f = u.i;
-    
-    int sign = f >> 31;
-    int exp = (f >> 23) & 0xff;  
-    FLOAT frac = f & 0x7fffff;  
-   
-    if (exp == 0xff) {
-        if (frac != 0) return 0;  
-        return sign ? 0x80000000 : 0x7fffffff;
-    }
-    
-    if (exp != 0) 
-        frac = frac + (1 << 23);
-    else 
-        exp = 1; 
-    exp -= 150; 
-    
-
-    if (exp + 16 > 0) 
-        frac <<= exp + 16;
-    else if (exp + 16 < 0)
-        frac >>= -(exp + 16);
-    
-    return sign ? -frac : frac;
+	Float f;
+	void *temp = &a;
+	f.val = *(uint32_t *)temp;
+	uint32_t m = f.m | (1 << 23);
+	int shift = 134 - (int)f.e;
+	if(shift < 0) m <<= (-shift);
+	else m >>= shift;
+	return (_sign(f.val) ? -m : m);
 }
 
 FLOAT Fabs(FLOAT a) {
-	return a < 0 ? -a : a;
+	return _sign(a) ? -(a) : (a);
 }
 
 /* Functions below are already implemented */
