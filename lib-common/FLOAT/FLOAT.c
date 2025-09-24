@@ -1,21 +1,8 @@
 #include "FLOAT.h"
-#include <stdint.h>
-
-typedef union{
-	struct{
-		uint32_t m : 23;
-		uint32_t e : 8;
-		uint32_t s : 1;
-	};
-
-	uint32_t val;
-}Float;
-
-#define _sign(x) ((x) & 0x80000000)
 
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
-	int64_t scale = ((int64_t)a * (int64_t)b) >> 16;
-	return scale;
+	nemu_assert(0);
+	return 0;
 }
 
 FLOAT F_div_F(FLOAT a, FLOAT b) {
@@ -37,11 +24,8 @@ FLOAT F_div_F(FLOAT a, FLOAT b) {
 	 * out another way to perform the division.
 	 */
 
-	FLOAT q, r;
-	__asm__ __volatile__("idiv %2" 
-							: "=a"(q), "=d"(r) 
-							: "r"(b), "a"(a << 16), "d"(a >> 16));
-	return q;
+	nemu_assert(0);
+	return 0;
 }
 
 FLOAT f2F(float a) {
@@ -55,18 +39,13 @@ FLOAT f2F(float a) {
 	 * performing arithmetic operations on it directly?
 	 */
 
-	Float f;
-	void *temp = &a;
-	f.val = *(uint32_t *)temp;
-	uint32_t m = f.m | (1 << 23);
-	int shift = 134 - (int)f.e;
-	if(shift < 0) m <<= (-shift);
-	else m >>= shift;
-	return (_sign(f.val) ? -m : m);
+	nemu_assert(0);
+	return 0;
 }
 
 FLOAT Fabs(FLOAT a) {
-	return _sign(a) ? -(a) : (a);
+	nemu_assert(0);
+	return 0;
 }
 
 /* Functions below are already implemented */
