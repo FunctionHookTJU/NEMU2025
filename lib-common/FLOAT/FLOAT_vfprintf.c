@@ -20,7 +20,7 @@ __attribute__((used)) static int format_FLOAT(FILE *stream, FLOAT f) {
 
 	char buf[80];
 	int flag = 0;
-	if(f >> 31){
+	if(f >> 31){/*将负数转化成正数*/
 		flag = 1;
 		f = -f;
 	}
