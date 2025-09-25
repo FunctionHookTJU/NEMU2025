@@ -43,6 +43,7 @@ enum {
     NOT = 267, /*!*/
     POINTER = 268,
     NEG  = 269,
+    variable = 270,
     
 	/* TODO: Add more token types */
 
@@ -76,6 +77,8 @@ static struct rule {
     {"!", NOT},	/*!*/
     {"\\*", POINTER},
     {"\\-", NEG},
+    
+    {"[a-zA-Z_]{1,31}",variable}                    //variable
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
