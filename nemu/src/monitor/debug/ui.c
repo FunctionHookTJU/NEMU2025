@@ -251,41 +251,27 @@ static int cmd_d(char* args){
     return 0;
 }
 
-static int cmd_bt(char *args){
-	PartOfStackFrame now;
-	now.ret_addr = cpu.eip;
-	int ebp = cpu.ebp;
-	bool flag = true;
+static int cmd_bt(char *args) {
+	const char* find_fun_name(uint32_t eip);
+	struct {
+		swaddr_t prev_ebp;
+		swaddr_t ret_addr;
+		uint32_t args[4];
+	} sf;
+
+	uint32_t ebp = cpu.ebp;
+	uint32_t eip = cpu.eip;
 	int i = 0;
-	//逐步将ebp后退
-	while(ebp != 0){
-		int j;
-		for(j = 0; j < nr_symtab_entry; j++){
-			if((symtab[j].st_info & 0xf) == STT_FUNC){
-				//在这个函数里
-				if(symtab[j].st_value <= now.ret_addr && now.ret_addr < symtab[j].st_value + symtab[j].st_size){
-					if(flag){
-						printf("#%d 0x%08x in function %s(): ", i++, now.ret_addr, strtab + symtab[j].st_name);
-						flag = false;
-					}
-					else
-						printf("#%d 0x%08x in function %s(): ", i++, now.ret_addr + 1, strtab + symtab[j].st_name);
-					break;
-				}
-			}
-		}
+	while(ebp != 0) {
+		sf.args[0] = swaddr_read(ebp + 8, 4);
+		sf.args[1] = swaddr_read(ebp + 12, 4);
+		sf.args[2] = swaddr_read(ebp + 16, 4);
+		sf.args[3] = swaddr_read(ebp + 20, 4);
 
-		now.prev_ebp = swaddr_read(ebp, 4);
-		now.ret_addr = swaddr_read(ebp + 4, 4);
-		int k = 0;
-		for(k = 0; k < 4; k++){
-			now.args[k] = swaddr_read(ebp + 8 + k * 4, 4);
-		}
-		printf("(0x%08x, 0x%08x, 0x%08x, 0x%08x)",now.args[0], now.args[1], now.args[2], now.args[3]);
-		printf("\n");
-		ebp = now.prev_ebp;
+		printf("#%d 0x%08x in %s (0x%08x 0x%08x 0x%08x 0x%08x)\n", i, eip, find_fun_name(eip), sf.args[0], sf.args[1], sf.args[2], sf.args[3]);
+		i ++;
+		eip = swaddr_read(ebp + 4, 4);
+		ebp = swaddr_read(ebp, 4);
 	}
-
-
 	return 0;
 }
