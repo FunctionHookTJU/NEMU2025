@@ -299,7 +299,7 @@ uint32_t eval(int p, int q, bool *success){
 			case '!': return !(val2);
 			default: assert(0);
 			}
-		}
+		}/*必做任务四，一个比较稳定的版本*/
 		else{
 			printf("wrong expressiong!\n");
 			*success = false;
