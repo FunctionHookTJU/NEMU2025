@@ -1,8 +1,11 @@
 #include "FLOAT.h"
+#include <string.h>
 
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
-	nemu_assert(0);
-	return 0;
+	//nemu_assert(0);
+	//return 0;
+	long long x = (long long)a * (long long)b;
+	return (FLOAT)(x >> 16);
 }
 
 FLOAT F_div_F(FLOAT a, FLOAT b) {
@@ -24,8 +27,10 @@ FLOAT F_div_F(FLOAT a, FLOAT b) {
 	 * out another way to perform the division.
 	 */
 
-	nemu_assert(0);
-	return 0;
+	// nemu_assert(0);
+	// return 0;
+	FLOAT res = (a << 16) / b;
+	return res;
 }
 
 FLOAT f2F(float a) {
@@ -39,13 +44,42 @@ FLOAT f2F(float a) {
 	 * performing arithmetic operations on it directly?
 	 */
 
-	nemu_assert(0);
-	return 0;
+	//nemu_assert(0);
+	//return 0;
+	int arr[1];
+	//不直接执行算术运算的情况下将其取出
+	memcpy((void*)arr, (void*)&a, 4);
+	int f = *arr;
+
+	int sign = f >> 31;
+	int exp = f >> 23;
+	exp &= 0xff;
+
+	FLOAT frac = f & 0x7fffff;
+	if(exp != 0) frac = frac + (1 << 23);
+	else exp = 1;
+	exp -= 150;
+	if(exp + 16 > 0) frac <<= exp + 16;
+	else if (exp + 16 < 0){
+		frac >>= -(exp + 16);
+	}
+
+	if(sign == 0) return frac;
+	else return -frac;
 }
 
 FLOAT Fabs(FLOAT a) {
-	nemu_assert(0);
-	return 0;
+	// nemu_assert(0);
+	// return 0;
+	// int sign = ((a & 0x80000000) >> 31) & 0x1;
+	// int flag = sign ^ 0x1;
+	// int mask = ~flag + 1;
+	// FLOAT result = (mask & (~a + 1))|((~mask) & a);
+	// return result;
+	if (a >> 31) 
+		return 1;
+	else
+		return -1;
 }
 
 /* Functions below are already implemented */

@@ -1,9 +1,12 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "FLOAT.h"
+#include <sys/mman.h>
+#include "trap.h"
 
 extern char _vfprintf_internal;
 extern char _fpmaxtostr;
+extern char _ppfs_setargs;
 extern int __stdio_fwrite(char *buf, int len, FILE *stream);
 
 __attribute__((used)) static int format_FLOAT(FILE *stream, FLOAT f) {
@@ -16,7 +19,32 @@ __attribute__((used)) static int format_FLOAT(FILE *stream, FLOAT f) {
 	 */
 
 	char buf[80];
-	int len = sprintf(buf, "0x%08x", f);
+	int flag = 0;
+	if(f >> 31){/*将负数转化成正数*/
+		flag = 1;
+		f = -f;
+	}
+	int len;
+	int d = F2int(f);//整数部分
+	int r = f & 0xffff;//
+	int R = 0;//小数部分
+
+	int i;
+	for(i = 100000; i >= 1; i/=10){
+		r *= 10;
+		int b = 0;
+		if(r >= 0x10000){
+			b = r >> 16;
+			r -= b <<16;
+		}
+		R += i*b;
+	}
+
+	if(flag) 
+		len = sprintf(buf, "-%d.%06d", d, R);
+	else
+		len = sprintf(buf, "%d.%06d", d, R);
+	
 	return __stdio_fwrite(buf, len, stream);
 }
 
@@ -26,6 +54,31 @@ static void modify_vfprintf() {
 	 * is the code section in _vfprintf_internal() relative to the
 	 * hijack.
 	 */
+	//初始地址
+	int add0 = (int)(& _vfprintf_internal);
+	//mprotect((void*)((add0+0x306-100) & 0xfffff000), 4096*2, PROT_READ|PROT_WRITE|PROT_EXEC);
+	int* p = (int *)(add0 + 1 + 0x306);//加上相对地址，跳转位置
+	*p += ((int)(format_FLOAT) - (int)(&_fpmaxtostr));//劫持
+
+	char* pp = (char *)(add0 + 0x306 - 0xa);//fstpt
+	*pp = 0xff;// push
+	pp = (char *)(add0 + 0x306 -0x9);
+	*pp = 0x32;//MoR\M
+	pp = (char *)(add0 + 0x306 - 0x8);
+	*pp = 0x90;//nop
+
+	pp = (char *)(add0 + 0x306 - 0xb);
+	*pp = 0x8; //栈指针减8
+
+	//不再是float
+	pp = (char *)(add0 + 0x306 - 0x21);
+	*pp = 0x90;//nop
+	pp = (char *)(add0 + 0x306 - 0x22);
+	*pp = 0x90;//nop
+	pp = (char *)(add0 + 0x306 - 0x1d);
+	*pp = 0x90;//nop
+	pp = (char *)(add0 + 0x306 - 0x1e);
+	*pp = 0x90;//nop
 
 #if 0
 	else if (ppfs->conv_num <= CONV_A) {  /* floating point */
@@ -72,6 +125,15 @@ static void modify_ppfs_setargs() {
 	 * Below is the code section in _vfprintf_internal() relative to
 	 * the modification.
 	 */
+
+	int add = (int)(& _ppfs_setargs);
+	char *pp;
+	pp = (char *)(add + 0x71);
+	*pp = 0xeb;//jmp
+	pp = (char *)(add + 0x72);
+	*pp = 0x30;
+	pp = (char *)(add + 0x73);
+	*pp = 0x90;//nop
 
 #if 0
 	enum {                          /* C type: */

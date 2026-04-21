@@ -86,7 +86,11 @@ void restart() {
 
 	/* Set the initial instruction pointer. */
 	cpu.eip = ENTRY_START;//ENTRY_START 为 0x10000
-
+	/* Set EFLAGS. */
+    cpu.eflags.EFLAGS = 0x00000002;
+	/*这个第1位是Intel保留位，根据Intel 80386处理器规范：
+	这个保留位必须始终为1
+	其他所有标志位都被清零*/
 	/* Initialize DRAM. */
 	init_ddr3();
 }

@@ -3,9 +3,26 @@
 #include "monitor/watchpoint.h"
 #include "nemu.h"
 
+// 添加缺失的头文件和外部变量声明
+extern int nr_symtab_entry;
+extern uint8_t *strtab;
+
+typedef struct { 
+  uint32_t st_name; 
+  uint32_t st_value; 
+  uint32_t st_size; 
+  uint8_t st_info; 
+  uint8_t st_other; 
+  uint16_t st_shndx; 
+} Elf32_Sym;
+
+extern Elf32_Sym *symtab;
+#define STT_FUNC 2
+
 #include <stdlib.h>
 #include <readline/readline.h>
 #include <readline/history.h>
+
 
 void cpu_exec(uint32_t);
 
@@ -26,6 +43,11 @@ char* rl_gets() {
 
 	return line_read;
 }
+typedef struct {/*这个结构体中的每一个成员都需要通过swaddr_read()来读取*/
+	swaddr_t prev_ebp;/*表示的地址是用户程序的地址*/
+	swaddr_t ret_addr;
+	uint32_t args[4];
+}PartOfStackFrame;
 
 static int cmd_c(char *args) {
 	cpu_exec(-1);
@@ -57,6 +79,7 @@ static int cmd_Usami(char *args){
 	return 0;
 }
 static int cmd_p(char *args);
+static int cmd_bt(char *args);
 static struct {
 	char *name;
 	char *description;
@@ -72,6 +95,7 @@ static struct {
 	{ "p","Evaluate the expression.",cmd_p},
 	{ "w","Create a watch point at an address",cmd_w},
 	{ "d","Delete a watch point",cmd_d},
+	{ "bt","Print stack frame chain information",cmd_bt},
 	/* TODO: Add more commands在此处添加更多自定义的命令！*/
 
 };
@@ -225,4 +249,29 @@ static int cmd_d(char* args){
     delete_wp(num);
     
     return 0;
+}
+
+static int cmd_bt(char *args) {
+	const char* find_fun_name(uint32_t eip);
+	struct {
+		swaddr_t prev_ebp;
+		swaddr_t ret_addr;
+		uint32_t args[4];
+	} sf;
+
+	uint32_t ebp = cpu.ebp;
+	uint32_t eip = cpu.eip;
+	int i = 0;
+	while(ebp != 0) {
+		sf.args[0] = swaddr_read(ebp + 8, 4);
+		sf.args[1] = swaddr_read(ebp + 12, 4);
+		sf.args[2] = swaddr_read(ebp + 16, 4);
+		sf.args[3] = swaddr_read(ebp + 20, 4);
+
+		printf("#%d 0x%08x in %s (0x%08x 0x%08x 0x%08x 0x%08x)\n", i, eip, find_fun_name(eip), sf.args[0], sf.args[1], sf.args[2], sf.args[3]);
+		i ++;
+		eip = swaddr_read(ebp + 4, 4);
+		ebp = swaddr_read(ebp, 4);
+	}
+	return 0;
 }

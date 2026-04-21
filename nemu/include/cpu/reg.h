@@ -23,34 +23,36 @@ typedef struct {
      	} gpr[8];
 
      /* Do NOT change the order of the GPRs' definitions. */
-	 	struct{
+		struct{
 			uint32_t eax, ecx, edx, ebx, esp, ebp, esi, edi;
 		};
      
 	};
     swaddr_t eip;
      
-    union {
-		struct {
-			uint32_t CF		:1;
-			uint32_t pad0	:1;
-			uint32_t PF		:1;
-			uint32_t pad1	:1;
-			uint32_t AF		:1;
-			uint32_t pad2	:1;
-			uint32_t ZF		:1;
-			uint32_t SF		:1;
-			uint32_t TF		:1;
-			uint32_t IF		:1;
-			uint32_t DF		:1;
-			uint32_t OF		:1;
-			uint32_t IOPL	:2;
-			uint32_t NT		:1;
-			uint32_t pad3	:1;
-			uint16_t pad4;
-		};
-		uint32_t val;
-	} eflags;
+    union { 
+        struct{ 
+            uint32_t CF:    1;  // 进位标志 
+            uint32_t :      1;  // 保留位 
+            uint32_t PF:    1;  // 奇偶标志 
+            uint32_t :      1;
+            uint32_t AF:    1;  // 辅助进位标志 
+            uint32_t :      1;
+            uint32_t ZF:    1;  // 零标志 
+            uint32_t SF:    1;  // 符号标志 
+            uint32_t TF:    1;  // 陷阱标志 
+            uint32_t IF:    1;  // 中断使能标志 
+            uint32_t DF:    1;  // 方向标志 
+            uint32_t OF:    1;  // 溢出标志 
+            uint32_t IOPL:  2;  // I/O特权级 
+            uint32_t NT:    1;  // 嵌套任务 
+            uint32_t :      1;
+            uint32_t RF:    1;  // 恢复标志 
+            uint32_t VM:    1;  // 虚拟8086模式 
+            uint32_t :      14; // 保留位 
+        }; 
+        uint32_t EFLAGS; 
+    } eflags;
 
 } CPU_state;
 
